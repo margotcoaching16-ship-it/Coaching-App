@@ -20103,16 +20103,8 @@ async function rtCharger(cid){
   if(Array.isArray(r)) S.retours[cid]=r;
   rtColorier();
 }
-// Ordre du bilan : les check-ins par date, puis les séances par date
-function rtTri(liste){
-  const rang=r=>{
-    if(r.cible_type==='checkin') { const k=r.cible_champ||''; return [0,r.cible_id,k==='semaine'?-4:k.startsWith('moy_')?-3:k.startsWith('col_')?-2:RT_CHAMPS.indexOf(k),0,r.created_at]; }
-    const log=(S.logsSeances||[]).find(l=>String(l.id)===String(r.cible_id));
-    const m=/^e(\d+)(?:\.s(\d+))?/.exec(r.cible_champ||'');
-    return [1,log?new Date(log.date).toISOString():'9',m?+m[1]:r.cible_champ==='titre'?-1:999,m&&m[2]!=null?+m[2]:/\.exo$/.test(r.cible_champ||'')?-1:99,r.created_at];
-  };
-  return liste.map(r=>[rang(r),r]).sort((a,b)=>{for(let i=0;i<5;i++){if(a[0][i]<b[0][i])return -1;if(a[0][i]>b[0][i])return 1;}return 0;}).map(x=>x[1]);
-}
+// Dans l'ordre où Margot a fait ses retours : son explication se suit (modifier un retour ne le déplace pas)
+function rtTri(liste){ return liste.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)); }
 
 // ── À quel bilan se rattache le retour ? ──
 function rtSemaineDe(cid){
