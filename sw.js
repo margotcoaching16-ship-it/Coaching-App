@@ -6,7 +6,7 @@
 //    Change le numéro ci-dessous (v1 -> v2 -> v3…) avant d'uploader sur GitHub.
 //    Ça force l'appli à jeter l'ancien cache et à prendre la nouvelle version.
 
-const CACHE_NAME = 'coaching-app-v7';
+const CACHE_NAME = 'coaching-app-v8';
 
 // Réception d'une notification push envoyée par le serveur (rappels check-in / bilan)
 self.addEventListener('push', event => {
@@ -66,15 +66,22 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Clic sur une notification → focus ou ouvre l'appli
+// Clic sur une notification → focus ou ouvre l'appli, directement au bon endroit
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const cible = new URL((event.notification.data && event.notification.data.url) || '/Coaching-App/', self.location.origin);
+  const url = cible.origin === self.location.origin ? cible.href : self.location.origin + '/Coaching-App/';
+  const retour = cible.searchParams.get('retour');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
       for (const client of clientList) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          // Appli déjà ouverte : on lui dit quel retour afficher
+          if (retour) client.postMessage({ type: 'ouvrir-retour', id: retour });
+          return client.focus();
+        }
       }
-      if (self.clients.openWindow) return self.clients.openWindow('/Coaching-App/');
+      if (self.clients.openWindow) return self.clients.openWindow(url);
     })
   );
 });
