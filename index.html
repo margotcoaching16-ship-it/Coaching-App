@@ -592,18 +592,25 @@ body.clavier-ouvert #shortcut-bar,body.saisie-en-cours #shortcut-bar{display:non
 .bh-date-chip{padding:6px 12px;font-size:14px;font-weight:600;border-radius:20px;border:.5px solid var(--border2);background:var(--bg2);cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit}
 .bh-date-chip.active{background:var(--green-light);border-color:var(--green);color:var(--green-dark)}
 /* Tableau des modifications hebdo */
-.bhm-tbl{border:.5px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.bhm-head{display:grid;grid-template-columns:62px 1fr 1fr;background:var(--bg2);font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
-.bhm-head div{padding:9px 8px;border-right:.5px solid var(--border)}
-.bhm-head div:last-child{border-right:none}
-.bhm-row{display:grid;grid-template-columns:62px 1fr 1fr;border-top:.5px solid var(--border)}
-.bhm-date{padding:9px 8px;border-right:.5px solid var(--border);font-size:14px;font-weight:800;color:var(--text)}
-.bhm-date.bhm-now{color:var(--green-dark)}
-.bhm-cell{border-right:.5px solid var(--border);padding:5px 6px}
-.bhm-cell:last-child{border-right:none}
+.bhm-tir{background:var(--bg);border-radius:18px;margin-bottom:14px;box-shadow:4px 4px 10px var(--neu-dark),-4px -4px 10px var(--neu-light)}
+.bhm-tete{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;border-radius:18px;padding:14px 16px;text-align:left;font-family:inherit;color:var(--text);cursor:pointer}
+.bhm-tete>span{flex:1;min-width:0}
+.bhm-tete b{display:block;font-size:16.5px;font-weight:800}
+.bhm-tete small{display:block;font-size:13.5px;color:var(--text3);margin-top:2px}
+.bhm-tete svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:var(--text3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .32s cubic-bezier(.34,1.3,.5,1)}
+.bhm-tir.on .bhm-tete svg{transform:rotate(180deg)}
+.bhm-corps{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .34s cubic-bezier(.4,0,.2,1),opacity .28s,visibility .34s}
+.bhm-tir.on .bhm-corps{grid-template-rows:1fr;visibility:visible;opacity:1}
+.bhm-corps>div{overflow:hidden;min-height:0}
+.bhm-tir.on.pose .bhm-corps>div{overflow:visible}
+.bhm-cases{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 14px 14px}
+.bhm-cases label{display:flex;flex-direction:column;justify-content:space-between;min-width:0;font-size:13px;font-weight:700;color:var(--text2)}
+.bhm-cases .bhm-inp{margin-top:5px;background:var(--bg2)}
+.rt-cl .bhm-cases{padding:14px 0 4px}
+@media (prefers-reduced-motion: reduce){.bhm-corps,.bhm-tete svg{transition:none}}
 .bhm-inp{width:100%;border:.5px solid transparent;border-radius:7px;background:transparent;color:var(--text);font-size:14px;line-height:1.4;padding:5px 6px;resize:vertical;min-height:42px;font-family:inherit}
 .bhm-inp:focus{outline:none;border-color:var(--green);background:var(--bg2)}
-.bhm-add{width:100%;border:none;background:var(--bg2);color:var(--green-dark);font-size:15px;font-weight:700;padding:11px;cursor:pointer;border-top:.5px solid var(--border);font-family:inherit}
+.bhm-add{width:100%;border:none;border-radius:14px;background:var(--bg2);color:var(--green-dark);font-size:15px;font-weight:700;padding:11px;cursor:pointer;font-family:inherit}
 
 
 /* ── DIÈTE ── */
@@ -1473,6 +1480,17 @@ html.theme-day .screen#screen-bilanHebdo{background:linear-gradient(135deg, var(
 html.theme-night .screen#screen-bilanHebdo{background:linear-gradient(135deg, var(--bg) 0%, rgba(233,75,60,.12) 50%, var(--bg3) 100%)}
 .screen#screen-bilanHebdo .topbar{background:linear-gradient(to right, var(--bg) 0%, rgba(233,75,60,.08) 100%);border-bottom:2px solid #e94b3c}
 
+/* RETOUR BILAN : prune (le reste du bilan garde sa couleur) */
+.rt-apercu,.screen#screen-bilanHebdo.rb{--tab-accent:#8a3a6b;--green:#8a3a6b;--green-light:#f0dde9;--green-dark:#6d2a53;--glass-green:rgba(138,58,107,.16);--glass-green-border:rgba(138,58,107,.32)}
+html.theme-night .rt-apercu,html.theme-night .screen#screen-bilanHebdo.rb{--tab-accent:#a9558b;--green:#a9558b;--green-light:#3a1f31;--green-dark:#e6a9cf}
+html.theme-day .screen#screen-bilanHebdo.rb{background:linear-gradient(135deg, var(--bg) 0%, #f0dde9 50%, var(--bg3) 100%)}
+html.theme-night .screen#screen-bilanHebdo.rb{background:linear-gradient(135deg, var(--bg) 0%, rgba(169,85,139,.14) 50%, var(--bg3) 100%)}
+/* Le bouton « Retour bilan » quand il y a un retour à voir */
+html .screen#screen-bilanHebdo .bh2-tool.allume{background:#8a3a6b !important;color:#fff;box-shadow:0 6px 18px rgba(138,58,107,.4) !important;animation:rb-halo 2.4s ease-out infinite}
+.screen#screen-bilanHebdo .bh2-tool.allume :is(.ic,.sb){color:#fff !important}
+@keyframes rb-halo{0%{outline:0 solid rgba(138,58,107,.45);outline-offset:0}70%,100%{outline:9px solid rgba(138,58,107,0);outline-offset:0}}
+@media (prefers-reduced-motion: reduce){.bh2-tool.allume{animation:none !important}}
+
 /* ── BARRE DE RACCOURCIS EN BAS (pour menus internes) ── */
 #shortcut-bar{
   position:fixed;
@@ -1737,16 +1755,60 @@ body.clavier-ouvert .lg-mode-carte .lg-cname{font-size:18px}
 #rt-pop small,.rt-note small,.rt-mod small,.rt-lecteur small{display:block;font-size:13px;font-weight:600;color:var(--text3)}
 #rt-pop q,.rt-note q,.rt-lecteur q{display:block;font-weight:700;font-size:15.5px;margin:2px 0 8px;overflow-wrap:anywhere;color:var(--text)}
 #rt-pop textarea{resize:vertical}
-#rt-rec{width:100%;margin-top:8px}#rt-rec.live{background:var(--red);color:#fff}
+.card[data-rt]:hover,.card[data-rt].rt-on{border-radius:var(--radius-lg)}
+.card[data-rt].rt-on{padding-right:8px!important}.card[data-rt].rt-on::after{top:6px;transform:none}
+/* Le bouton rond : micro → carré → triangle → deux barres. C'est la même forme qui se transforme. */
+.rt-ico{position:relative;display:block;width:24px;height:24px;margin:auto}
+.rt-ico>*{position:absolute;transition:all .38s cubic-bezier(.34,1.4,.5,1)}
+.rt-ico b{inset:0;background:currentColor;transition:clip-path .32s cubic-bezier(.4,0,.2,1),opacity .12s}
+.rt-ico b:nth-of-type(1){clip-path:polygon(20% 20%,51% 20%,51% 80%,20% 80%)}
+.rt-ico b:nth-of-type(2){clip-path:polygon(49% 20%,80% 20%,80% 80%,49% 80%)}
+.rt-ico[data-i=play] b:nth-of-type(1){clip-path:polygon(27% 14%,56% 31.4%,56% 68.6%,27% 86%)}
+.rt-ico[data-i=play] b:nth-of-type(2){clip-path:polygon(55% 30.8%,87% 50%,87% 50%,55% 69.2%)}
+.rt-ico[data-i=pause] b:nth-of-type(1){clip-path:polygon(23% 17%,43% 17%,43% 83%,23% 83%)}
+.rt-ico[data-i=pause] b:nth-of-type(2){clip-path:polygon(57% 17%,77% 17%,77% 83%,57% 83%)}
+.rt-ico u{left:8px;top:2px;width:8px;height:13px;border-radius:4px;background:currentColor;opacity:0}
+.rt-ico svg{inset:0;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:0;transform:translateY(5px) scale(.5)}
+.rt-ico[data-i=mic] b{opacity:0}
+.rt-ico[data-i=mic] u{opacity:1}
+.rt-ico[data-i=mic] svg{opacity:1;transform:none}
+.rt-ico[data-i=stop] b{opacity:0}
+.rt-ico[data-i=stop] u{left:5px;top:5px;width:14px;height:14px;border-radius:4px;opacity:1}
+/* La capsule du vocal */
+.rt-mic{--niv:0;display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--bg2);transition:background .35s}
+.rt-mic[data-etat=rec]{background:var(--red-light)}
+#rt-rec{width:48px;height:48px;flex-shrink:0;border:none;border-radius:50%;padding:0;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 0 0 calc(var(--niv)*10px) color-mix(in srgb,var(--red) 22%,transparent);transition:background .35s,box-shadow .12s,transform .18s}
+#rt-rec:active,.rt-voc button:active{transform:scale(.9)}
+.rt-mic[data-etat=rec] #rt-rec{background:var(--red)}
+.rt-mil{position:relative;flex:1;min-width:0;height:36px}
+.rt-mil>*{position:absolute;inset:0;display:flex;align-items:center;transition:opacity .28s,transform .28s}
+.rt-inv{font-size:15px;font-weight:700;color:var(--text)}
+.rt-mic:not([data-etat=vide]) .rt-inv{opacity:0;transform:translateX(-10px)}
+.rt-onde{gap:2px}
+.rt-onde s{flex:1;min-width:0;height:calc(3px + var(--h,0)*29px);border-radius:3px;background:var(--border2);transition:height .16s,background .2s}
+.rt-mic[data-etat=rec] .rt-onde s{background:var(--red)}
+.rt-onde s.lu{background:var(--green)}
+.rt-mic[data-etat=vide] .rt-onde{opacity:0;transform:translateX(10px)}
+#rt-tm{min-width:34px;text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text2);transition:opacity .28s}
+.rt-mic[data-etat=vide] #rt-tm{opacity:0}
+.rt-mic[data-etat=rec] #rt-tm{color:var(--red)}
+.rt-apres{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s,opacity .3s,visibility .3s}
+.rt-apres.on{grid-template-rows:1fr;opacity:1;visibility:visible}
+.rt-apres>div{overflow:hidden;display:flex;gap:18px;justify-content:center}
+.rt-apres .rt-lien{padding:9px 2px 2px}
+#rt-pop{animation:rt-pop .24s cubic-bezier(.34,1.3,.5,1)}
+@keyframes rt-pop{from{opacity:0;transform:scale(.94) translateY(8px)}}
+@media (prefers-reduced-motion: reduce){#rt-pop{animation:none}.rt-ico>*,.rt-ico b,.rt-mic,.rt-mic *,.rt-apres{transition:none!important}}
 .rt-deja{display:block;width:100%;text-align:left;border:none;border-radius:10px;background:var(--amber-light);color:var(--amber);font:600 13.5px inherit;font-family:inherit;padding:7px 10px;margin-bottom:6px;cursor:pointer}
 .rt-lien{border:none;background:none;color:var(--text3);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px 0}
 .rt-sem{display:block;font-size:13px;color:var(--text3);font-weight:600;margin:10px 0}
 .rt-sem select{font-family:inherit;font-size:14px;font-weight:700;color:var(--text);background:var(--bg2);border:none;border-radius:999px;padding:5px 10px}
 .rt-row{display:flex;gap:8px;margin-top:10px}.rt-row>*{flex:1}
 .rt-voc{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:999px;padding:4px 14px 4px 4px;margin:6px 0;font-size:14px;color:var(--text2)}
-.rt-voc button{width:38px;height:38px;border:none;border-radius:50%;background:var(--green);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0}
+.rt-voc button{width:38px;height:38px;border:none;border-radius:50%;background:var(--green);color:#fff;padding:0;cursor:pointer;flex-shrink:0;transition:transform .18s}
+.rt-voc .rt-ico{transform:scale(.8)}
 .rt-voc i,.rt-lecteur i{display:block;flex:1;height:6px;border-radius:3px;background:var(--bg3);overflow:hidden}
-.rt-voc i b,.rt-lecteur i b{display:block;height:100%;width:0;background:var(--green)}
+.rt-voc i b,.rt-lecteur i b{display:block;height:100%;width:0;background:var(--green);border-radius:3px;transition:width .25s linear}
 .rt-bloc{border-top:.5px solid var(--border);padding:12px}
 .rt-titre{font-size:13px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
 .rt-bloc .rt-titre{margin-top:0}
@@ -1760,8 +1822,33 @@ body.clavier-ouvert .lg-mode-carte .lg-cname{font-size:18px}
 .rt-tete{font-size:18px;font-weight:800;color:var(--text);margin:6px 0 10px}
 .rt-lecteur{position:sticky;top:8px;z-index:5;background:var(--bg);border-radius:var(--radius-xl);padding:13px;box-shadow:4px 4px 12px var(--neu-dark),-4px -4px 12px var(--neu-light)}
 .rt-lecteur [hidden]{display:none}
+/* Pendant l'écoute : la journée (ou l'exercice) de la cliente, la ligne dont on parle allumée */
+.rt-ctx{margin:0 -5px}
+.rt-ctx.neuf{animation:rt-ctx .34s cubic-bezier(.2,.8,.3,1)}
+@keyframes rt-ctx{from{opacity:0;transform:translateX(26px)}}
+.rt-ctx h4{margin:2px 5px 0;font-size:17px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.rt-ctx h4+small{margin:0 5px 8px}
+.rt-lignes{position:relative;max-height:min(40vh,330px);overflow-y:auto;margin-top:8px;scrollbar-width:none}
+.rt-lignes::-webkit-scrollbar{display:none}
+.rt-lum{position:absolute;left:0;right:0;top:0;height:0;border-radius:12px;background:var(--green);transition:transform .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1)}
+.rt-lig{position:relative;display:flex;gap:12px;justify-content:space-between;padding:8px 11px;font-size:14.5px;line-height:1.35;color:var(--text2);transition:color .3s}
+.rt-lig span{flex-shrink:0;max-width:48%}
+.rt-lig b{min-width:0;text-align:right;font-weight:600;overflow-wrap:anywhere;color:var(--text);transition:color .3s;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rt-lig.on,.rt-lig.on b{color:#fff}
+.rt-lig.on span,.rt-lig.on b{font-weight:800}
+.rt-lig.on b{-webkit-line-clamp:unset}
+.rt-dit{border-left:3px solid var(--green);padding-left:10px;margin:12px 0 4px!important}
+.rt-dit:empty{display:none}
+@media (prefers-reduced-motion: reduce){.rt-ctx.neuf{animation:none}.rt-lum{transition:none}}
 .rt-lecteur .rt-row{gap:6px}.rt-lecteur .rt-row button{border:none;border-radius:999px;background:var(--bg2);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:700;min-height:42px;padding:4px;cursor:pointer}
-#rt-play{background:var(--green)!important;color:#fff!important}
+[data-r=play]{background:var(--green)!important;color:#fff!important}
+.rt-apercu .rt-cl{padding:4px 0 8px}
+.rt-haut{padding:2px 14px 14px}
+.rt-aide{text-align:center;font-size:13.5px;color:var(--text2);margin-top:8px}
+.rt-detail{margin-top:14px}
+.rt-detail summary{cursor:pointer;list-style:none;text-align:center;font-size:14px;font-weight:700;color:var(--green-dark);padding:10px}
+.rt-detail summary::-webkit-details-marker{display:none}
+.rt-detail summary::after{content:' ▾'}.rt-detail[open] summary::after{content:' ▴'}
 .rt-mod{border-bottom:.5px solid var(--border);padding:8px 0}
 
 /* superset : deux exos compactés dans une seule carte */
@@ -3728,6 +3815,7 @@ function zoomDepuisBouton(modal,btn){
   };
 }
 function closeModal(){
+  if(document.querySelector('.rt-apercu')){ rtStop(); rtQ.i=-1; document.getElementById('modal-body').innerHTML=''; } // aperçu du retour : on coupe le son
   document.getElementById('overlay').classList.remove('open');
   const modal=document.querySelector('.modal');
   if(modal) modal.style.maxWidth='';
@@ -4286,7 +4374,7 @@ const SCREENS_REFRESH_OK=['menu','suivi','historique','training','seance','bilan
 // affichés depuis le cache local avant la fin du téléchargement.
 function refreshScreenAfterSync(clientId){
   if(!S.client||S.client.id!==clientId)return;
-  if(!SCREENS_REFRESH_OK.includes(S.screen))return;
+  if(!SCREENS_REFRESH_OK.includes(S.screen)||rtEnLecture())return;
   const overlay=document.getElementById('overlay');
   if(overlay&&overlay.classList.contains('open'))return; // modale ouverte : on ne touche à rien
   try{ if(render[S.screen]) render[S.screen](); }catch(e){ console.warn('refreshScreenAfterSync:',e); }
@@ -7769,7 +7857,7 @@ function showWeeklyRecap(clientId, periodOffset){
   // Nombre de séances réalisées sur la période (7 jours glissants)
   const nbSeances=periodLogs.length;
   const libellePeriode=offset===0?'sur les 7 derniers jours':'sur cette période';
-  const compteurHtml=`<div style="display:flex;align-items:center;gap:10px;background:var(--green-light);border-radius:12px;padding:11px 13px;margin-bottom:14px">
+  const compteurHtml=`<div${rtAttr('checkin',startDate.toLocaleDateString('sv-SE'),'nb_seances','Du '+dateRange.replace(' – ',' au ')+' · Séances',nbSeances+' séance'+(nbSeances>1?'s':''))} style="display:flex;align-items:center;gap:10px;background:var(--green-light);border-radius:12px;padding:11px 13px;margin-bottom:14px">
     <div style="font-size:22px;line-height:1">💪</div>
     <div style="line-height:1.25">
       <div style="font-size:16.5px;font-weight:800;color:var(--green-dark)">${nbSeances} séance${nbSeances>1?'s':''}</div>
@@ -7788,7 +7876,7 @@ function showWeeklyRecap(clientId, periodOffset){
   periodLogs.slice().reverse().forEach(log=>{
     const logDate=new Date(log.date);
     html+=`<div style="margin-bottom:18px">
-      <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--border)">
+      <div${rtAttr('seance',log.id,'titre',_rtJour(log.date)+' · Séance',log.seance_nom+(log.duree_sec?' · '+fmtDuree(log.duree_sec):''))} style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;padding:4px 0;border-bottom:1px solid var(--border)">
         🏋️ ${logDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} — ${log.seance_nom}${log.duree_sec?` · ⏱️ ${fmtDuree(log.duree_sec)}`:''}
       </div>`;
 
@@ -7869,7 +7957,7 @@ function showWeeklyRecap(clientId, periodOffset){
       const prevDateStr=prevLog?`<span style="font-size:12px;color:var(--text3)">vs ${fmtDate(new Date(prevLog.date))}</span>`:'';
 
       html+=`<div style="background:var(--bg2);border-radius:8px;padding:8px 10px;margin-bottom:5px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+        <div${rtAttr('exercice',log.id,'e'+ei+'.exo',_rtJour(log.date)+' · '+exo.nom,(exo.series||[]).map(rtSerieTxt).filter(Boolean).join(' · ')||'Pas de données')} style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
           <div>
             <span style="font-size:15px;font-weight:600">${exo.nom}</span>
             ${exo._replacedFrom?`<span style="font-size:12px;color:var(--amber);margin-left:5px">🔄 remplace ${exo._replacedFrom}</span>`:''}
@@ -9312,6 +9400,7 @@ render.bilanHebdo=function(){
   const thisWeek=getSemaineBilanStr();
   const existingDates=getClientBilanDates(c.id);
   const allWeeks=[...new Set([thisWeek,...existingDates])].sort((a,z)=>z.localeCompare(a));
+  document.getElementById('screen-bilanHebdo').classList.toggle('rb',S.bhView==='modifs');
 
   if(S.bhView==='detail'){
     if(!S.bhCurrentDate) S.bhCurrentDate=thisWeek;
@@ -9325,8 +9414,8 @@ render.bilanHebdo=function(){
     setTopbar('Résultats', c.prenom+' '+c.nom, '');
     el.innerHTML=bhBack()+renderBhResultats2(c);
   } else if(S.bhView==='modifs'){
-    setTopbar('Modifications', c.prenom+' '+c.nom, '');
-    el.innerHTML=bhBack()+rtVueCliente(c)+renderBhModifications(c.id,allWeeks,thisWeek);
+    setTopbar('Retour bilan', c.prenom+' '+c.nom, '');
+    el.innerHTML=bhBack()+renderBhModifications(c.id,allWeeks,thisWeek);
   } else {
     setTopbar('Bilan hebdomadaire', c.prenom+' '+c.nom, '');
     el.innerHTML=renderBhAccueil(c,thisWeek);
@@ -9334,7 +9423,7 @@ render.bilanHebdo=function(){
   }
 };
 
-function bhOuvre(v){rtStop();S.bhView=v;render.bilanHebdo();}
+function bhOuvre(v){rtStop();S.bhTiroirs={};S.bhView=v;render.bilanHebdo();}
 function bhOuvreBilan(date){S.bhCurrentDate=date;S.bhDetailTab='photos';S.bhView='detail';render.bilanHebdo();}
 function bhSetDetailTab(t){S.bhDetailTab=t;render.bilanHebdo();}
 function bhBack(){return '<button class="bh2-back" onclick="bhOuvre(\'accueil\')">‹ Tous les bilans</button>';}
@@ -9412,7 +9501,7 @@ function bhAssurerPhotos(clientId){
   if(!clientId||_bhClientsCharges.has(clientId)) return;
   _bhClientsCharges.add(clientId);
   bhChargerPhotosClient(clientId)
-    .then(maj=>{ if(maj&&S.screen==='bilanHebdo') render.bilanHebdo(); })
+    .then(maj=>{ if(maj&&S.screen==='bilanHebdo'&&!rtEnLecture()) render.bilanHebdo(); })
     .catch(e=>{ console.warn('[bilans] photos:',e); _bhClientsCharges.delete(clientId); });
 }
 
@@ -9443,7 +9532,20 @@ async function bhGenererThumbsManquants(clientId){
 }
 
 // ── ACCUEIL : bilan de la semaine + outils + liste de tous les bilans ──
+// Le dernier bilan a-t-il un retour ? (texte court pour le bouton, vide sinon)
+function bhRetourDispo(c,thisWeek){
+  if(!rtActif(c)) return '';
+  const nb=b=>rtListe(c.id).filter(r=>r.bilan_id===rtIdBilan(b)).length;
+  for(const w of [...new Set([thisWeek,...getClientBilanDates(c.id)])].sort((a,z)=>z.localeCompare(a))){
+    const b=getBilanHebdo(c.id,w); if(!b) continue;
+    if(b.retourEnvoyeLe) return currentIsCoach?'envoyé ✓':'ton retour est là';
+    if(currentIsCoach&&nb(b)) return 'brouillon à envoyer';
+    if(bhAContenu(b)) return ''; // bilan plus récent, pas encore de retour
+  }
+  return '';
+}
 function renderBhAccueil(c,thisWeek){
+  const retour=bhRetourDispo(c,thisWeek);
   const b=getBilanHebdo(c.id,thisWeek);
   const k=bhCompteurs(b);
   const fait=!!(b&&b.completed);
@@ -9465,7 +9567,7 @@ function renderBhAccueil(c,thisWeek){
   <div class="bh2-tools">
     <div class="bh2-tool" onclick="bhOuvre('comparaison')"><div class="ic">🔄</div><div class="lb">Comparer</div><div class="sb">2 semaines côte à côte</div></div>
     <div class="bh2-tool" onclick="bhOuvre('resultats')"><div class="ic">📊</div><div class="lb">Résultats</div><div class="sb">courbe de poids</div></div>
-    <div class="bh2-tool" onclick="bhOuvre('modifs')"><div class="ic">📝</div><div class="lb">Modifications</div><div class="sb">diète &amp; training</div></div>
+    <div class="bh2-tool${retour?' allume':''}" onclick="bhOuvre('modifs')"><div class="ic">📝</div><div class="lb">Retour bilan</div><div class="sb">${retour||'diète &amp; training'}</div></div>
   </div>`;
 
   html+=`<div class="bh2-section">Tous les bilans</div>`;
@@ -9739,39 +9841,41 @@ function renderBhAvantApres(c,depuisIso,periode){
   </div>`;
 }
 
+// Un tiroir par bilan, du plus récent au plus ancien. Le dernier bilan est déroulé à l'arrivée.
+function bhResumeModifs(b){
+  const nb=b?rtListe(b.client_id).filter(r=>r.bilan_id===rtIdBilan(b)).length:0,l=[];
+  if(rtActif(S.client)&&nb&&(currentIsCoach||b.retourEnvoyeLe)) l.push(`🎙️ ${nb} retour${nb>1?'s':''}`+(currentIsCoach?(b.retourEnvoyeLe?' · envoyé':' · brouillon'):''));
+  if(b&&b.modifDiete) l.push('🍽️ Modif diète');
+  if(b&&b.modifTraining) l.push('🏋️ Modif training');
+  return l.join(' · ')||'Pas de modif';
+}
 function renderBhModifications(clientId, allWeeks, thisWeek){
-  // Tableau de toutes les semaines : Date | Diète | Training (édition au clic)
-  // allWeeks est trié du plus récent au plus ancien.
-  const rows=allWeeks.map(w=>{
-    const bilan=getBilanHebdo(clientId,w);
-    const d=new Date(w);
-    const dateLabel=(w===thisWeek)?'Cette semaine':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-    const dieteVal=escapeHtml((bilan&&bilan.modifDiete)||'');
-    const trainVal=escapeHtml((bilan&&bilan.modifTraining)||'');
-    const nowCls=(w===thisWeek)?' bhm-now':'';
-    return `<div class="bhm-row">
-      <div class="bhm-date${nowCls}">${dateLabel}</div>
-      <div class="bhm-cell">
-        <textarea class="bhm-inp" rows="2" placeholder="—"
-          onblur="saveBhModifDate('${w}','diete',this.value)">${dieteVal}</textarea>
-      </div>
-      <div class="bhm-cell">
-        <textarea class="bhm-inp" rows="2" placeholder="—"
-          onblur="saveBhModifDate('${w}','training',this.value)">${trainVal}</textarea>
-      </div>
-    </div>${rtBlocCoach(S.client,w)}`;
+  if(!currentIsCoach) rtStop();
+  const plein=w=>{ const b=getBilanHebdo(clientId,w); return !!b&&(bhAContenu(b)||!!b.modifDiete||!!b.modifTraining||!!b.retourEnvoyeLe||(currentIsCoach&&rtListe(clientId).some(r=>r.bilan_id===rtIdBilan(b)))); };
+  const recent=allWeeks.find(plein)||thisWeek,choix=S.bhTiroirs=S.bhTiroirs||{};
+  const ordre=currentIsCoach?allWeeks:[recent,...allWeeks.filter(w=>w!==recent)];
+  const tiroirs=ordre.map(w=>{
+    const b=getBilanHebdo(clientId,w),on=choix[w]!==undefined?choix[w]:w===recent;
+    const inp=(champ,titre,v)=>`<label>${titre}<textarea class="bhm-inp" rows="3" placeholder="—" onblur="saveBhModifDate('${w}','${champ}',this.value)">${escapeHtml(v||'')}</textarea></label>`;
+    const cases=`<div class="bhm-cases">${inp('diete','🍽️ Modifications de la diète',b&&b.modifDiete)}${inp('training','🏋️ Modifications du training',b&&b.modifTraining)}</div>`;
+    return `<section class="bhm-tir${on?' on pose':''}" data-w="${w}">
+      <button type="button" class="bhm-tete" aria-expanded="${on}" onclick="bhTiroir('${w}')"><span><b>${w===thisWeek?'Cette semaine':'Bilan du '+bhDateLongue(w)}</b><small>${bhResumeModifs(b)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="bhm-corps"><div>${rtVueCliente(S.client,b,cases)||rtHautCoach(S.client,b)+cases}${rtBlocCoach(S.client,w)}</div></div>
+    </section>`;
   }).join('');
-  return `
-    <div style="padding:12px">
-      <div style="font-size:14px;color:var(--text2);line-height:1.45;margin-bottom:12px">Toutes les semaines d'un coup d'œil. Touche une case pour écrire ou modifier — ça s'enregistre quand tu cliques en dehors.</div>
-      <div class="bhm-tbl">
-        <div class="bhm-head">
-          <div>Date</div><div>🍽️ Diète</div><div>🏋️ Training</div>
-        </div>
-        ${rows}
-        <button class="bhm-add" onclick="addBilanWeek()">+ Ajouter une semaine</button>
-      </div>
-    </div>`;
+  return `<div style="padding:14px 16px">${tiroirs}<button class="bhm-add" onclick="addBilanWeek()">+ Ajouter une semaine</button></div>`;
+}
+function bhTiroir(w){
+  const t=document.querySelector(`.bhm-tir[data-w="${w}"]`); if(!t) return;
+  const on=!t.classList.contains('on');
+  t.classList.remove('pose'); void t.offsetHeight; // le contenu reste caché pendant le glissement
+  t.classList.toggle('on',on); (S.bhTiroirs=S.bhTiroirs||{})[w]=on;
+  t.querySelector('.bhm-tete').setAttribute('aria-expanded',on);
+  if(on) setTimeout(()=>{ if(t.classList.contains('on')) t.classList.add('pose'); },360);
+  else{ // on ferme : ce qui était en lecture se met en pause
+    if(rtQ.on&&t.querySelector(`.rt-cl[data-b="${rtBid}"]`)) rtPause();
+    if(_rtEcoute&&t.contains(_rtEcoute.b)) rtStopEcoute();
+  }
 }
 
 function saveBhModifDate(dateISO, field, value){
@@ -9780,6 +9884,7 @@ function saveBhModifDate(dateISO, field, value){
   else if(field==='training') bilan.modifTraining=(value||'').trim();
   persist();
   saveBilanHebdoToSupa(bilan);
+  const resume=document.querySelector(`.bhm-tir[data-w="${dateISO}"] .bhm-tete small`); if(resume) resume.textContent=bhResumeModifs(bilan);
   toast('✓ Modification enregistrée');
 }
 
@@ -10980,22 +11085,23 @@ render.suivi=function(){
   });
 
   const weekHtml=weeks.map(week=>{
+    const rtM=(champ,nom,v,texte,cle)=>v===null?'':rtAttr('checkin',week.monday,cle||'moy_'+champ,'Semaine du '+week.mondayDate.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+nom,texte);
     const summaryHtml=''+
       '<div style="display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:8px;padding:0 16px 10px;overflow-x:auto">'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Poids moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgPoids,1,' kg')+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Écart sem. préc.</div><div class="record-val" style="font-size:19px;color:'+(week.deltaPoids===null?'var(--text)':(week.deltaPoids<=0?'var(--green)':'var(--red)'))+'">'+fmtDelta(week.deltaPoids)+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Stress moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgStress,1,'')+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Sommeil moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgSommeil,1,'')+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">⚡ Énergie moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+(week.avgEnergie===null?'—':fmtNum(week.avgEnergie,1,'')+' '+NRJ_FACES[Math.round(week.avgEnergie)])+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Appétit moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgAppetit,1,'')+'</div></div>'+
-        '<div class="card" style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Pas moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgPas,0,'')+'</div></div>'+
+        '<div class="card"'+rtM('poids','Poids moyen',week.avgPoids,fmtNum(week.avgPoids,1,' kg'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Poids moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgPoids,1,' kg')+'</div></div>'+
+        '<div class="card"'+rtM('ecart_poids','Écart de poids avec la semaine d\'avant',week.deltaPoids,fmtDelta(week.deltaPoids))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Écart sem. préc.</div><div class="record-val" style="font-size:19px;color:'+(week.deltaPoids===null?'var(--text)':(week.deltaPoids<=0?'var(--green)':'var(--red)'))+'">'+fmtDelta(week.deltaPoids)+'</div></div>'+
+        '<div class="card"'+rtM('stress','Stress moyen',week.avgStress,fmtNum(week.avgStress,1,' / 5'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Stress moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgStress,1,'')+'</div></div>'+
+        '<div class="card"'+rtM('sommeil','Sommeil moyen',week.avgSommeil,fmtNum(week.avgSommeil,1,' / 5'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Sommeil moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgSommeil,1,'')+'</div></div>'+
+        '<div class="card"'+rtM('energie','Énergie moyenne',week.avgEnergie,fmtNum(week.avgEnergie,1,' / 5'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">⚡ Énergie moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+(week.avgEnergie===null?'—':fmtNum(week.avgEnergie,1,'')+' '+NRJ_FACES[Math.round(week.avgEnergie)])+'</div></div>'+
+        '<div class="card"'+rtM('appetit','Appétit moyen',week.avgAppetit,fmtNum(week.avgAppetit,1,' / 5'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Appétit moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgAppetit,1,'')+'</div></div>'+
+        '<div class="card"'+rtM('pas','Pas en moyenne',week.avgPas,fmtNum(week.avgPas,0,' pas'))+' style="padding:10px 8px;text-align:center;margin-bottom:0"><div class="record-label" style="color:var(--text3)">Pas moy.</div><div class="record-val" style="font-size:19px;color:var(--text)">'+fmtNum(week.avgPas,0,'')+'</div></div>'+
       '</div>';
 
     const days=week.daysData.map(({offset,date,ci})=>{
       const deleteBtn=ci?`<button onclick="deleteCheckin('${ci.client_id}','${ci.date}')" style="background:none;border:none;cursor:pointer;font-size:17px;padding:2px 8px;color:var(--text3);transition:color .15s" title="Supprimer ce check-in">🗑️</button>`:'';
       const rt=(champ,suffixe)=>ci&&ci[champ]!=null&&ci[champ]!==''?rtAttr('checkin',ci.date,champ,_rtJour(ci.date)+' · '+RT_NOMS[champ],String(ci[champ])+(suffixe||'')):'';
       return '<tr>'+
-        '<td>'+dayNames[offset]+' '+date.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+'</td>'+
+        '<td'+(ci?rtAttr('checkin',ci.date,'jour',_rtJour(ci.date),'Toute la journée'):'')+'>'+dayNames[offset]+' '+date.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+'</td>'+
         '<td'+rt('poids',' kg')+'>'+(ci&&ci.poids?String(ci.poids).replace('.',',')+' kg':'—')+'</td>'+
         '<td'+rt('ecarts')+'>'+yesNoTag(ci&&ci.ecarts)+'</td>'+
         '<td'+rt('ecarts_detail')+'>'+textOrDash(ci&&ci.ecarts_detail)+'</td>'+
@@ -11017,10 +11123,13 @@ render.suivi=function(){
     }).join('');
 
     return '<div class="suivi-week">'+
-      '<div class="suivi-week-title">'+week.title+'</div>'+(week.subLabel?'<div class="suivi-week-sub">'+week.subLabel+'</div>':'')+
+      '<div class="suivi-week-title"'+(week.subLabel?'':rtM('semaine','Semaine complète',1,'Toute la semaine','semaine'))+'>'+week.title+'</div>'+(week.subLabel?'<div class="suivi-week-sub">'+week.subLabel+'</div>':'')+
       summaryHtml+
       '<div class="suivi-table-wrap"><table class="suivi-table"><thead><tr>'+
-      '<th>Jour</th><th>Poids</th><th>Écarts</th><th>Si oui, quoi ?</th><th>Digestion</th><th>Appétit</th><th>Entraînée</th><th>Charges/répétitions + ressenti</th><th>Cardio</th><th>Sommeil</th><th>⚡ Énergie</th><th>Stress</th><th>Pas</th><th>Eau</th><th>Règles</th><th>SPM</th><th>Autres précisions</th><th style="width:40px"></th>'+
+      '<th>Jour</th>'+['Poids','Écarts','Si oui, quoi ?','Digestion','Appétit','Entraînée','Charges/répétitions + ressenti','Cardio','Sommeil','⚡ Énergie','Stress','Pas','Eau','Règles','SPM','Autres précisions'].map((t,i)=>{
+        const k=RT_CHAMPS[i],rempli=week.daysData.some(x=>x.ci&&x.ci[k]!=null&&x.ci[k]!=='');
+        return '<th'+(rempli?rtM(k,k==='ecarts_detail'?'Détail des écarts':RT_NOMS[k],1,'Toute la colonne','col_'+k):'')+'>'+t+'</th>';
+      }).join('')+'<th style="width:40px"></th>'+
       '</tr></thead><tbody>'+days+'</tbody></table></div></div>';
   }).join('');
 
@@ -19553,7 +19662,7 @@ function buildDemoData(){
     dietMode:'flexible',
     favori:false,
     archive:false,
-    menu_mode_actif:true,
+    menu_mode_actif:false, // mode menu mis de côté (goûts, menu de la semaine, questionnaire) : remettre true pour le revoir
     goals:{seances:'4',pas:'9000',hydra_jour:'2',hydra_seance:'0.7'},
     notes_coach:"Très régulière. Tendance à sous-manger le week-end → surveiller les protéines du samedi.\nGenou droit sensible : éviter les fentes marchées.",
     blockPlan:{
@@ -19956,7 +20065,7 @@ async function seedProgrammeTheo(){
 // ═══════════════════════════════════════════════════════════
 // RETOURS DE BILAN, LIGNE PAR LIGNE (texte ou vocal)
 // Coach : clic droit sur une case (suivi des check-ins, récap semaine, historique).
-// Cliente : Bilan > Modifications, avec « Écouter mon retour ».
+// Cliente : Bilan > Retour bilan, avec « Écouter le bilan complet ».
 // Tables : retours_bilan + bilans_hebdo.retour_envoye_le. Vocaux : espace privé « retours-vocaux ».
 // ═══════════════════════════════════════════════════════════
 const RT_BUCKET='retours-vocaux';
@@ -19997,10 +20106,10 @@ async function rtCharger(cid){
 // Ordre du bilan : les check-ins par date, puis les séances par date
 function rtTri(liste){
   const rang=r=>{
-    if(r.cible_type==='checkin') return [0,r.cible_id,RT_CHAMPS.indexOf(r.cible_champ),0,r.created_at];
+    if(r.cible_type==='checkin') { const k=r.cible_champ||''; return [0,r.cible_id,k==='semaine'?-4:k.startsWith('moy_')?-3:k.startsWith('col_')?-2:RT_CHAMPS.indexOf(k),0,r.created_at]; }
     const log=(S.logsSeances||[]).find(l=>String(l.id)===String(r.cible_id));
     const m=/^e(\d+)(?:\.s(\d+))?/.exec(r.cible_champ||'');
-    return [1,log?new Date(log.date).toISOString():'9',m?+m[1]:999,m&&m[2]!=null?+m[2]:99,r.created_at];
+    return [1,log?new Date(log.date).toISOString():'9',m?+m[1]:r.cible_champ==='titre'?-1:999,m&&m[2]!=null?+m[2]:/\.exo$/.test(r.cible_champ||'')?-1:99,r.created_at];
   };
   return liste.map(r=>[rang(r),r]).sort((a,b)=>{for(let i=0;i<5;i++){if(a[0][i]<b[0][i])return -1;if(a[0][i]>b[0][i])return 1;}return 0;}).map(x=>x[1]);
 }
@@ -20047,24 +20156,30 @@ async function rtPurgerVocaux(cid){
 // Un seul lecteur pour toute l'appli (sinon l'iPhone bloque l'enchaînement)
 const rtAudio=new Audio(); rtAudio.preload='auto';
 let _rtEcoute=null; // petit ▶ côté coach
-function rtStopEcoute(){ if(!_rtEcoute) return; rtAudio.pause(); _rtEcoute.b.innerHTML='▶'; _rtEcoute.i.style.width=0; _rtEcoute=null; rtAudio.ontimeupdate=rtAudio.onended=null; }
+// L'icône qui se transforme : mic, stop, play ou pause
+const rtIco=i=>`<span class="rt-ico" data-i="${i}" aria-hidden="true"><u></u><svg viewBox="0 0 24 24"><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><b></b><b></b></span>`;
+function rtIcone(btn,i){ const e=btn&&btn.querySelector('.rt-ico'); if(e&&e.dataset.i!==i) e.dataset.i=i; }
+function rtStopEcoute(){ if(!_rtEcoute) return; rtAudio.pause(); rtIcone(_rtEcoute.b,'play'); _rtEcoute.av(0); _rtEcoute=null; rtAudio.ontimeupdate=rtAudio.onended=null; }
 async function rtEcouter(btn,id){
   const meme=_rtEcoute&&_rtEcoute.b===btn; rtStopEcoute(); if(meme) return;
   let url,duree;
   if(id==='pop'){ url=_rtPop.url||(_rtPop.chemin&&await rtPreparer([_rtPop.chemin])&&_rtUrls[_rtPop.chemin].url); duree=_rtPop.duree; }
   else{ const r=rtListe(S.client.id).find(x=>x.id===id); if(!r) return; duree=+r.audio_duree; url=r._url||(await rtPreparer([r.audio_path])&&_rtUrls[r.audio_path].url); }
   if(!url){ toast('⚠ Impossible de lire ce vocal, vérifie ta connexion'); return; }
+  if(!btn.isConnected) return;
   const barre=btn.parentNode.querySelector('i b');
-  _rtEcoute={b:btn,i:barre}; btn.innerHTML='❚❚';
+  const av=id==='pop'?rtAvance:p=>{ barre.style.width=p*100+'%'; };
+  _rtEcoute={b:btn,av}; rtIcone(btn,'pause');
   rtAudio.src=url; rtAudio.playbackRate=1;
-  rtAudio.ontimeupdate=()=>{ barre.style.width=Math.min(100,rtAudio.currentTime/(duree||1)*100)+'%'; };
+  rtAudio.ontimeupdate=()=>av(Math.min(1,rtAudio.currentTime/(duree||1)));
   rtAudio.onended=rtStopEcoute;
   rtAudio.play().catch(()=>{ rtStopEcoute(); toast('⚠ Lecture impossible'); });
 }
-function rtVocalHtml(id,duree){ return `<div class="rt-voc"><button type="button" onclick="rtEcouter(this,'${id}')" aria-label="Écouter le vocal">▶</button><i><b></b></i><span>${_rtDuree(duree)}</span></div>`; }
+function rtVocalHtml(id,duree){ return `<div class="rt-voc"><button type="button" onclick="rtEcouter(this,'${id}')" aria-label="Écouter le vocal">${rtIco('play')}</button><i><b></b></i><span>${_rtDuree(duree)}</span></div>`; }
 
 // ── La petite fenêtre de la coach ──
 let _rtPop=null;
+const RT_BARRES=32;
 function rtBrouillonCle(){ return 'c_rt_'+S.client.id+'|'+rtCle(_rtPop.d.type,_rtPop.d.id,_rtPop.d.champ); }
 function rtOuvrir(d,x,y,retour){
   if(_rtPop&&!rtFermer()) return;
@@ -20076,8 +20191,9 @@ function rtOuvrir(d,x,y,retour){
   p.innerHTML=`<small>${_rtE(d.libelle)}</small><q>${_rtE(d.texte)}</q>
     ${deja.map(r=>`<button type="button" class="rt-deja" onclick="rtModifier('${r.id}',event)">✏️ ${r.texte?_rtE(r.texte.slice(0,60)):'🎙️ Vocal '+_rtDuree(r.audio_duree)}</button>`).join('')}
     <textarea class="form-inp" rows="3" placeholder="Écris ton retour…" aria-label="Ton retour"></textarea>
-    <div id="rt-pv"></div>
-    <button type="button" class="btn btn-secondary btn-sm" id="rt-rec" onclick="rtMicro()"></button>
+    <div class="rt-mic" id="rt-mic" data-etat="vide"><button type="button" id="rt-rec" onclick="rtRond(this)">${rtIco('mic')}</button>
+      <div class="rt-mil"><span class="rt-inv">Faire un vocal</span><div class="rt-onde" id="rt-onde" aria-hidden="true">${'<s></s>'.repeat(RT_BARRES)}</div></div><span id="rt-tm"></span></div>
+    <div class="rt-apres" id="rt-apres"><div><button type="button" class="rt-lien" onclick="rtMicro()">Refaire</button><button type="button" class="rt-lien" onclick="rtOterVocal()">Enlever le vocal</button></div></div>
     ${retour?'':`<label class="rt-sem">Bilan du <select onchange="S.rtSemaine[S.client.id]=this.value">${semaines.map(w=>`<option value="${w}"${w===semaine?' selected':''}>${bhDateLongue(w)}</option>`).join('')}</select></label>`}
     <div class="rt-row"><button type="button" class="btn btn-secondary btn-sm" onclick="rtFermer(true)">Annuler</button><button type="button" class="btn btn-primary btn-sm" id="rt-ok" onclick="rtEnregistrer()">${retour?'Enregistrer':'Ajouter'}</button></div>`;
   document.body.appendChild(p);
@@ -20089,14 +20205,30 @@ function rtOuvrir(d,x,y,retour){
   p.style.top=Math.max(12,Math.min(y,innerHeight-p.offsetHeight-70))+'px';
   ta.focus();
 }
+// Met la capsule dans le bon état : vide (micro), rec (carré), pret (lecture)
 function rtPopVocal(){
-  const b=document.getElementById('rt-rec'),pv=document.getElementById('rt-pv'); if(!b) return;
-  const a=!!(_rtPop.url||_rtPop.chemin);
-  b.classList.toggle('live',!!_rtPop.rec);
-  b.innerHTML=_rtPop.rec?'⏹ Arrêter · <span id="rt-tm">0:00</span>':a?'🎙️ Refaire le vocal':'🎙️ Faire un vocal';
-  pv.innerHTML=a&&!_rtPop.rec?rtVocalHtml('pop',_rtPop.duree)+'<button type="button" class="rt-lien" onclick="rtOterVocal()">Enlever le vocal</button>':'';
+  const m=document.getElementById('rt-mic'); if(!m) return;
+  const etat=_rtPop.rec?'rec':_rtPop.url||_rtPop.chemin?'pret':'vide',b=document.getElementById('rt-rec');
+  m.dataset.etat=etat; m.style.setProperty('--niv',0);
+  rtIcone(b,{rec:'stop',pret:'play',vide:'mic'}[etat]);
+  b.setAttribute('aria-label',{rec:'Arrêter l\'enregistrement',pret:'Écouter le vocal',vide:'Faire un vocal'}[etat]);
+  document.getElementById('rt-apres').classList.toggle('on',etat==='pret');
+  if(etat==='rec'){ rtOnde([]); document.getElementById('rt-tm').textContent='0:00'; }
+  if(etat==='pret'){ rtOnde(rtResume(_rtPop.niveaux)); rtAvance(0); }
 }
-function rtOterVocal(){ rtStopEcoute(); _rtPop.url=_rtPop.blob=_rtPop.chemin=null; _rtPop.duree=0; rtPopVocal(); }
+function rtRond(btn){ const P=_rtPop; if(!P) return; if(!P.rec&&(P.url||P.chemin)) rtEcouter(btn,'pop'); else rtMicro(); }
+// Les petites barres : la voix en direct (la plus récente à droite), puis tout le vocal
+function rtOnde(n){ const e=document.querySelectorAll('#rt-onde s'); e.forEach((s,i)=>{ s.classList.remove('lu'); s.style.setProperty('--h',n[n.length-e.length+i]||0); }); }
+function rtResume(n){ // un vocal déjà enregistré n'a plus ses niveaux : simple ligne
+  if(!n||!n.length) return [];
+  const r=Array.from({length:RT_BARRES},(_,i)=>{ const a=Math.floor(i*n.length/RT_BARRES); return Math.max(...n.slice(a,Math.max(a+1,Math.floor((i+1)*n.length/RT_BARRES)))); }),max=Math.max(...r,.05);
+  return r.map(x=>x/max);
+}
+function rtAvance(p){
+  document.querySelectorAll('#rt-onde s').forEach((s,i)=>s.classList.toggle('lu',i<p*RT_BARRES));
+  const t=document.getElementById('rt-tm'); if(t&&_rtPop) t.textContent=_rtDuree(p?p*_rtPop.duree:_rtPop.duree);
+}
+function rtOterVocal(){ rtStopEcoute(); _rtPop.url=_rtPop.blob=_rtPop.chemin=_rtPop.niveaux=null; _rtPop.duree=0; rtPopVocal(); }
 async function rtMicro(){
   const P=_rtPop; if(!P||P.attente) return;
   if(P.rec){ await rtArreterMicro(); return; }
@@ -20109,11 +20241,20 @@ async function rtMicro(){
   const mime=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   const bouts=[],rec=new MediaRecorder(flux,mime?{mimeType:mime}:undefined),t0=Date.now();
   rec.ondataavailable=e=>{ if(e.data.size) bouts.push(e.data); };
-  P.fin=new Promise(ok=>{ rec.onstop=()=>{ flux.getTracks().forEach(t=>t.stop()); clearInterval(P.timer); P.rec=null;
-    if(!P.abandon){ P.blob=new Blob(bouts,{type:(rec.mimeType||mime||'audio/webm').split(';')[0]}); P.url=URL.createObjectURL(P.blob); P.duree=Math.max(1,(Date.now()-t0)/1000); }
+  // Le volume de la voix, pour faire bouger les barres (si le navigateur ne sait pas, l'enregistrement marche quand même)
+  const niveaux=[]; let ctx=null,ana=null,tampon;
+  try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); ana=ctx.createAnalyser(); ana.fftSize=1024; tampon=new Uint8Array(1024); ctx.createMediaStreamSource(flux).connect(ana); }catch(e){ ana=null; }
+  P.fin=new Promise(ok=>{ rec.onstop=()=>{ flux.getTracks().forEach(t=>t.stop()); clearInterval(P.timer); if(ctx) ctx.close().catch(()=>{}); P.rec=null;
+    if(!P.abandon){ P.blob=new Blob(bouts,{type:(rec.mimeType||mime||'audio/webm').split(';')[0]}); P.url=URL.createObjectURL(P.blob); P.duree=Math.max(1,(Date.now()-t0)/1000); P.niveaux=niveaux; }
     if(_rtPop===P) rtPopVocal(); ok(); }; });
   P.rec=rec; rec.start(1000); rtPopVocal();
-  P.timer=setInterval(()=>{ const t=document.getElementById('rt-tm'); if(t) t.textContent=_rtDuree((Date.now()-t0)/1000); },250);
+  P.timer=setInterval(()=>{ const t=document.getElementById('rt-tm'); if(!t||_rtPop!==P) return;
+    t.textContent=_rtDuree((Date.now()-t0)/1000);
+    if(!ana) return;
+    ana.getByteTimeDomainData(tampon); let som=0; tampon.forEach(v=>{ som+=(v-128)**2; });
+    const niv=Math.min(1,Math.sqrt(som/tampon.length)/128*5);
+    niveaux.push(niv); rtOnde(niveaux.slice(-RT_BARRES)); document.getElementById('rt-mic').style.setProperty('--niv',niv);
+  },90);
 }
 async function rtArreterMicro(){ const P=_rtPop; if(P&&P.rec){ P.rec.stop(); await P.fin; } }
 function rtFermer(){
@@ -20174,6 +20315,11 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_rtPop) rtFermer()
 
 // ── Coach : les retours rangés sous les modifs de la semaine ──
 function rtCorps(r){ return `<small>${_rtE(r.cible_libelle)}</small><q>${_rtE(r.cible_texte)}</q>${r.audio_path||r._url?rtVocalHtml(r.id,r.audio_duree):''}${r.texte?`<p>${_rtE(r.texte)}</p>`:''}`; }
+function rtHautCoach(c,b){
+  if(!currentIsCoach||!rtActif(c)||!b) return '';
+  const l=rtListe(c.id).filter(r=>r.bilan_id===rtIdBilan(b)); if(!l.length) return '';
+  return `<div class="rt-haut"><button type="button" class="bh2-btn-big" onclick="rtApercu('${b.date}')">▶ Écouter le bilan complet · ${_rtDuree(l.reduce((a,r)=>a+(+r.audio_duree||_rtLong(r)),0))}</button></div>`;
+}
 function rtBlocCoach(c,semaine){
   if(!currentIsCoach||!rtActif(c)) return '';
   const b=getBilanHebdo(c.id,semaine),id=rtIdBilan(b);
@@ -20187,7 +20333,7 @@ function rtBlocCoach(c,semaine){
   if(st==='echec') etat+=` <b class="rt-alerte">⚠ La notification n'est pas partie : préviens ${nom} autrement.</b>`;
   if(attente) etat+=` <b class="rt-alerte">${attente} retour${attente>1?'s':''} pas encore envoyé${attente>1?'s':''}.</b>`;
   return `<div class="rt-bloc"><div class="rt-titre">🎙️ ${l.length} retour${l.length>1?'s':''}</div>
-    ${l.map(r=>`<div class="rt-note">${rtCorps(r)}<div class="rt-acts"><button type="button" onclick="rtModifier('${r.id}',event)">Modifier</button><button type="button" onclick="rtSupprimer('${r.id}')">Supprimer</button></div></div>`).join('')||'<div class="rt-vide">Fais un clic droit sur une ligne du suivi, du récap semaine ou de l\'historique pour y répondre.</div>'}
+    ${l.map(r=>`<div class="rt-note">${rtCorps(r)}<div class="rt-acts"><button type="button" onclick="rtModifier('${r.id}',event)">Modifier</button><button type="button" onclick="rtSupprimer('${r.id}')">Supprimer</button></div></div>`).join('')||'<div class="rt-vide">Fais un clic droit sur une case, un jour, un titre de colonne, une moyenne ou le titre d\'une semaine du suivi, sur le récap perfs ou sur l\'historique pour y répondre.</div>'}
     <button type="button" class="bh2-btn-big" onclick="rtEnvoyer('${semaine}',this)">${envoye?'Renvoyer':'Envoyer'} à ${nom}</button><div class="rt-etat" role="status">${etat}</div></div>`;
 }
 async function rtEnvoyer(semaine,btn){
@@ -20206,44 +20352,116 @@ async function rtEnvoyer(semaine,btn){
   if(S.screen==='bilanHebdo'&&S.bhView==='modifs') render.bilanHebdo();
 }
 
-// ── Cliente : « Écouter mon retour » ──
-let rtQ={i:-1,p:0,on:false},rtVitesse=1,rtL=[],_rtTic=null;
-const _rtLong=r=>r.audio_path?+r.audio_duree||1:Math.max(4,(r.texte||'').length/14);
+// ── Cliente : « Écouter le bilan complet » ──
+let rtQ={i:-1,p:0,on:false},rtVitesse=1,rtL=[],rtBid=null,_rtTic=null;
+const RT_PAR={}; // les retours de chaque bilan affiché
+const rtEl=(x,id)=>document.querySelector(`.rt-cl[data-b="${id||rtBid}"] [data-r="${x}"]`);
+const _rtLong=r=>r.audio_path?+r.audio_duree||1:Math.max(5,2+(r.texte||'').length/14);
 const RT_SILENCE='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
-function rtVueCliente(c){
-  if(currentIsCoach||!rtActif(c)) return '';
-  const envoyes=(S.bilansHebdo||[]).filter(b=>b.client_id===c.id&&b.retourEnvoyeLe).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!envoyes.length) return '';
-  const b=envoyes.find(x=>rtIdBilan(x)===S.rtBilanVu)||envoyes[0];
-  rtL=rtTri(rtListe(c.id).filter(r=>r.bilan_id===rtIdBilan(b)));
-  rtQ={i:-1,p:0,on:false};
-  const n=rtL.length,total=rtL.reduce((a,r)=>a+_rtLong(r),0);
-  const mod=(t,v)=>`<div class="rt-mod"><small>${t}</small><p>${v?_rtE(v):'Pas de modif'}</p></div>`;
-  const html=`<div class="rt-cl">
-    ${envoyes.length>1?`<label class="rt-sem">Bilan du <select onchange="rtStop();S.rtBilanVu=this.value;render.bilanHebdo()">${envoyes.map(x=>`<option value="${rtIdBilan(x)}"${x===b?' selected':''}>${bhDateLongue(x.date)}</option>`).join('')}</select></label>`:''}
-    <div class="rt-tete">${n?`Margot t'a répondu sur ${n} point${n>1?'s':''}`:'Ton bilan est corrigé'}</div>
-    ${n?`<div class="rt-lecteur"><button type="button" class="bh2-btn-big" id="rt-tout" onclick="rtJouer(0)" disabled>Chargement…</button>
-      <div id="rt-cours" hidden><small id="rt-num"></small><q id="rt-q"></q><p id="rt-txt"></p><i><b id="rt-barre"></b></i>
-      <div class="rt-row"><button type="button" onclick="rtJouer(rtQ.p>2?rtQ.i:Math.max(0,rtQ.i-1))">Précédent</button><button type="button" id="rt-play" onclick="rtQ.on?rtPause():rtReprendre()">Pause</button><button type="button" onclick="rtJouer(rtQ.i+1)">Suivant</button><button type="button" id="rt-vit" onclick="rtChangerVitesse()" aria-label="Vitesse de lecture"></button></div></div></div>`:''}
-    <div class="rt-titre">Modifications</div>${mod('🍽️ Diète',b.modifDiete)}${mod('🏋️ Training',b.modifTraining)}
-    ${n?`<div class="rt-titre">Tes retours</div>${rtL.map((r,i)=>`<div class="rt-note" id="rt-n${i}"><small>${_rtE(r.cible_libelle)}</small><q>${_rtE(r.cible_texte)}</q>${r.audio_path?`<div class="rt-voc"><button type="button" onclick="rtJouer(${i})" aria-label="Écouter le vocal">▶</button><i><b></b></i><span>${_rtDuree(r.audio_duree)}</span></div>`:''}${r.texte?`<p>${_rtE(r.texte)}</p>`:''}</div>`).join('')}`:''}
+function rtVueCliente(c,b,cases,apercu){
+  if(!rtActif(c)||!b||(!apercu&&(currentIsCoach||!b.retourEnvoyeLe))) return '';
+  const id=rtIdBilan(b),l=RT_PAR[id]=rtTri(rtListe(c.id).filter(r=>r.bilan_id===id)).map(r=>{
+    if(r.audio_path||!r._url) return r; // vocal du profil de démonstration : gardé sur l'appareil
+    const p='demo/'+r.id; _rtUrls[p]={url:r._url,fin:Infinity}; return {...r,audio_path:p};
+  });
+  if(id===rtBid){ rtL=l; rtQ={i:-1,p:0,on:false}; }
+  const n=l.length,total=l.reduce((a,r)=>a+_rtLong(r),0);
+  const html=`<div class="rt-cl" data-b="${id}">
+    ${n?`<div class="rt-lecteur"><button type="button" class="bh2-btn-big" data-r="tout" onclick="rtLancer('${id}',0)" disabled>Chargement…</button>
+      <div data-r="cours" hidden><small data-r="num"></small><div class="rt-ctx" data-r="ctx"></div><p class="rt-dit" data-r="txt"></p><i><b data-r="barre"></b></i>
+      <div class="rt-row"><button type="button" onclick="rtJouer(rtQ.p>2?rtQ.i:Math.max(0,rtQ.i-1))">Précédent</button><button type="button" data-r="play" onclick="rtQ.on?rtPause():rtReprendre()">Pause</button><button type="button" onclick="rtJouer(rtQ.i+1)">Suivant</button><button type="button" data-r="vit" onclick="rtChangerVitesse()" aria-label="Vitesse de lecture"></button></div></div></div>`:''}
+    <div class="rt-aide">${n?`Un seul appui : ${n>1?`les ${n} retours s'enchaînent tout seuls`:'ton retour se lance tout seul'}.`:'Ton bilan est corrigé.'}</div>
+    ${cases}
+    ${n?`<details class="rt-detail"><summary>Revoir un retour en particulier</summary>${l.map((r,i)=>`<div class="rt-note" data-r="n${i}"><small>${_rtE(r.cible_libelle)}</small><q>${_rtE(r.cible_texte)}</q>${r.audio_path?`<div class="rt-voc"><button type="button" onclick="rtLancer('${id}',${i})" aria-label="Écouter le vocal">${rtIco('play')}</button><i><b></b></i><span>${_rtDuree(r.audio_duree)}</span></div>`:''}${r.texte?`<p>${_rtE(r.texte)}</p>`:''}</div>`).join('')}</details>`:''}
   </div>`;
-  if(n){ const L=rtL; rtPreparer(L.map(r=>r.audio_path)).then(ok=>{ const t=document.getElementById('rt-tout'); if(!t||L!==rtL) return; t.disabled=!ok; t.textContent=ok?'▶ Écouter mon retour · '+_rtDuree(total):'Vocaux indisponibles, réessaie plus tard'; }); }
+  if(n) rtPreparer(l.map(r=>r.audio_path)).then(ok=>{ const t=rtEl('tout',id); if(!t||RT_PAR[id]!==l) return; t.disabled=!ok; t.textContent=ok?'▶ Écouter le bilan complet · '+_rtDuree(total):'Vocaux indisponibles, réessaie plus tard'; });
   return html;
 }
-function _rtLab(){ const v=document.getElementById('rt-vit'),p=document.getElementById('rt-play'); if(v) v.textContent='x'+String(rtVitesse).replace('.',','); if(p) p.textContent=rtQ.on?'Pause':'Lecture'; }
+// Ce que la cliente avait rempli autour de la case : sa journée, ses moyennes, son exercice ou sa séance
+const RT_UNITES={poids:' kg',appetit:' / 5',sommeil:' / 5',energie:' / 5',stress:' / 5',pas:' pas',eau:' L'};
+function rtContexte(r){
+  const cid=r.client_id,champ=r.cible_champ||'',cis=(S.checkIns||[]).filter(x=>x.client_id===cid);
+  const jours=(debut,n)=>Array.from({length:7},(_,i)=>{ const d=new Date(debut+'T12:00:00'); d.setDate(d.getDate()+n+i); return d.toLocaleDateString('sv-SE'); });
+  const semaine=t=>t+' du '+new Date(r.cible_id+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  let x=null;
+  if(r.cible_type==='checkin'&&(champ==='semaine'||champ.startsWith('moy_'))){
+    const moy=(k,n)=>{ const j=jours(r.cible_id,n||0),v=cis.filter(c=>j.includes(c.date)).map(c=>parseFloat(String(c[k]==null?'':c[k]).replace(',','.'))).filter(Number.isFinite); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+    const f=(v,dec,u)=>v===null?'':v.toFixed(dec).replace('.',',')+u,p=moy('poids'),av=moy('poids',-7),e=p===null||av===null?null:p-av;
+    x={cle:'moy|'+r.cible_id,titre:champ==='semaine'?'Ta semaine':'Tes moyennes',sous:semaine('Semaine'),l:[...(champ==='semaine'?[['semaine','Toute ta semaine',' ']]:[]),['moy_poids','Poids',f(p,1,' kg')],['moy_ecart_poids','Écart avec la semaine d\'avant',e===null?'':(e>0?'+':'')+f(e,1,' kg')],['moy_stress','Stress',f(moy('stress'),1,' / 5')],['moy_sommeil','Sommeil',f(moy('sommeil'),1,' / 5')],['moy_energie','Énergie',f(moy('energie'),1,' / 5')],['moy_appetit','Appétit',f(moy('appetit'),1,' / 5')],['moy_pas','Pas',f(moy('pas'),0,' pas')]]};
+  }else if(r.cible_type==='checkin'&&champ.startsWith('col_')){
+    const k=champ.slice(4);
+    x={cle:'col|'+k+r.cible_id,titre:k==='ecarts_detail'?'Détail des écarts':RT_NOMS[k]||'',sous:semaine('Semaine'),l:[[champ,'Toute ta semaine',' '],...jours(r.cible_id,0).map(j=>{ const c=cis.find(c=>c.date===j); return ['',_rtJour(j),!c||c[k]==null||c[k]===''?'':String(c[k])+(RT_UNITES[k]||'')]; })]};
+  }else if(r.cible_type==='checkin'&&champ==='nb_seances'){
+    const j=jours(r.cible_id,0),l=(S.logsSeances||[]).filter(g=>g.client_id===cid&&j.includes(new Date(g.date).toLocaleDateString('sv-SE'))).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    x={cle:'nb|'+r.cible_id,titre:'Tes séances',sous:r.cible_libelle.replace(' · Séances',''),l:[['nb_seances','Séances faites',r.cible_texte],...l.map(g=>['',_rtJour(g.date),g.seance_nom])]};
+  }else if(r.cible_type==='checkin'){
+    const c=cis.find(c=>c.date===r.cible_id);
+    if(c) x={cle:'jour|'+r.cible_id,titre:_rtJour(r.cible_id),sous:'Ton check-in',l:[...(champ==='jour'?[['jour','Toute ta journée',' ']]:[]),...RT_CHAMPS.map(k=>[k,k==='ecarts_detail'?'Détail des écarts':RT_NOMS[k],c[k]==null||c[k]===''?'':String(c[k])+(RT_UNITES[k]||'')])]};
+  }else{
+    const g=(S.logsSeances||[]).find(g=>String(g.id)===String(r.cible_id)),m=/^e(\d+)/.exec(champ),exos=g&&g.exercices||[];
+    if(g&&m&&exos[+m[1]]){
+      const e=exos[+m[1]],k='e'+m[1];
+      x={cle:g.id+k,titre:e.nom,sous:_rtJour(g.date)+' · '+g.seance_nom,l:[...(champ===k+'.exo'?[[champ,'Tout l\'exercice',' ']]:[]),...(e.series||[]).map((q,i)=>[k+'.s'+i,e.cat==='Cardio'?'Cardio':'Série '+(i+1),rtSerieTxt(q)]),[k,'Ton commentaire',e.commentaire||'']]};
+    }else if(g) x={cle:g.id+'|seance',titre:_rtJour(g.date),sous:'Ta séance',l:[['titre','Séance',g.seance_nom],...exos.map(e=>['',e.nom,(e.series||[]).map(rtSerieTxt).filter(Boolean).join(' · ')]),['commentaire','Ta note',g.commentaireSeance||'']]};
+  }
+  // La ligne visée garde ce que Margot avait sous les yeux, même si la cliente a changé ou supprimé la donnée depuis
+  if(x){ const v=x.l.find(q=>q[0]===champ); if(v&&v[2]!==' ') v[2]=r.cible_texte||v[2]; x.l=x.l.filter(q=>q[2]!==''); if(!x.l.some(q=>q[0]===champ)) x=null; }
+  x=x||{cle:'seul|'+r.id,titre:r.cible_libelle,sous:'',l:[[champ,'Ta réponse',r.cible_texte||'']]};
+  x.l.forEach(q=>{ if(/^\d+\.\d+ (kg|L|min)\b/.test(q[2])||/ kg × /.test(q[2])) q[2]=q[2].replace(/(\d)\.(\d)/g,'$1,$2'); });
+  return x;
+}
+// Même journée ou même exercice : la lumière glisse d'une ligne à l'autre. Sinon, une nouvelle carte arrive.
+function rtMontrer(r){
+  const z=rtEl('ctx'),x=rtContexte(r); if(!z) return;
+  const neuf=z.dataset.cle!==x.cle||!z.firstChild;
+  if(neuf||z.querySelectorAll('.rt-lig').length!==x.l.length){
+    z.dataset.cle=x.cle;
+    z.innerHTML=`<h4>${_rtE(x.titre)}</h4>${x.sous?`<small>${_rtE(x.sous)}</small>`:''}<div class="rt-lignes"><div class="rt-lum"></div>${x.l.map(q=>`<div class="rt-lig"><span>${_rtE(q[1])}</span><b>${_rtE(q[2])}</b></div>`).join('')}</div>`;
+    z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
+  }
+  const n=x.l.findIndex(q=>q[0]===(r.cible_champ||'')),boite=z.querySelector('.rt-lignes'),lum=z.querySelector('.rt-lum');
+  z.querySelectorAll('.rt-lig').forEach((e,i)=>{ e.classList.toggle('on',i===n); if(i===n) e.setAttribute('aria-current','true'); else e.removeAttribute('aria-current'); });
+  const e=z.querySelectorAll('.rt-lig')[n]; if(!e) return;
+  if(neuf) lum.style.transition='none';
+  lum.style.height=e.offsetHeight+'px'; lum.style.transform=`translateY(${e.offsetTop}px)`;
+  if(neuf){ void lum.offsetHeight; lum.style.transition=''; }
+  boite.scrollTo({top:e.offsetTop-(boite.clientHeight-e.offsetHeight)/2,behavior:neuf||_animOff()?'auto':'smooth'});
+}
+// Une cliente en pleine écoute : on ne redessine pas la page sous ses yeux (ça couperait le vocal)
+const rtEnLecture=()=>!currentIsCoach&&rtQ.i>=0&&S.screen==='bilanHebdo'&&S.bhView==='modifs';
+// Coach : le retour tel que la cliente le verra, brouillon compris. Rien n'est envoyé.
+function rtApercu(semaine){
+  const c=S.client,b=getBilanHebdo(c.id,semaine); if(!b) return;
+  rtStopEcoute(); rtBid=null; rtL=[]; rtQ={i:-1,p:0,on:false};
+  const mod=(t,v)=>`<div class="rt-mod"><small>${t}</small><p>${v?_rtE(v):'Pas de modif'}</p></div>`;
+  openModal(`<div class="rt-apercu"><div class="modal-title">👁️ Ce que ${_rtE(c.prenom)} verra</div>${rtVueCliente(c,b,mod('🍽️ Modifications de la diète',b.modifDiete)+mod('🏋️ Modifications du training',b.modifTraining),true)}<button type="button" class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="closeModal()">Fermer</button></div>`);
+  const id=rtIdBilan(b),l=RT_PAR[id];
+  rtPreparer(l.map(r=>r.audio_path)).then(ok=>{ if(ok&&RT_PAR[id]===l&&rtQ.i<0&&document.querySelector('.rt-apercu')) rtLancer(id,0); });
+}
+// Démarre un retour. Un seul bilan joue à la fois : le lecteur du précédent se referme.
+function rtLancer(id,i){
+  // On ramène le lecteur à l'écran : c'est là que tout se passe
+  const lect=rtEl('cours',id); if(lect) requestAnimationFrame(()=>lect.parentNode.scrollIntoView({block:'nearest',behavior:_animOff()?'auto':'smooth'}));
+  if(id===rtBid&&rtQ.i===i){ if(rtQ.on) rtPause(); else rtReprendre(); return; }
+  if(id!==rtBid){
+    rtStop(); rtQ.i=-1; const c=rtEl('cours'),t=rtEl('tout'); if(c) c.hidden=true; if(t) t.hidden=false;
+    rtBid=id; rtL=RT_PAR[id]||[];
+  }
+  rtJouer(i);
+}
+function _rtLab(){ const v=rtEl('vit'),p=rtEl('play'),n=rtEl('n'+rtQ.i); if(v) v.textContent='x'+String(rtVitesse).replace('.',','); if(p) p.textContent=rtQ.on?'Pause':'Lecture'; document.querySelectorAll('.rt-cl .rt-voc button').forEach(b=>rtIcone(b,rtQ.on&&b.closest('.rt-note')===n?'pause':'play')); }
 function rtPause(){ clearInterval(_rtTic); rtQ.on=false; rtAudio.pause(); _rtLab(); }
 function rtStop(){ clearInterval(_rtTic); if(rtQ.on||_rtEcoute) rtAudio.pause(); rtQ.on=false; rtAudio.onended=rtAudio.ontimeupdate=null; _rtEcoute=null; }
 function rtChangerVitesse(){ rtVitesse=rtVitesse===1?1.5:rtVitesse===1.5?2:1; rtAudio.playbackRate=rtVitesse; _rtLab(); }
 function rtJouer(i){
-  rtStop(); const el=x=>document.getElementById(x);
+  rtStop(); const el=rtEl;
   document.querySelectorAll('.rt-note.now').forEach(e=>e.classList.remove('now'));
-  if(!el('rt-cours')) return;
-  if(i>=rtL.length){ rtQ.i=-1; el('rt-cours').hidden=true; el('rt-tout').hidden=false; el('rt-tout').textContent='▶ Réécouter'; return; }
+  if(!el('cours')) return;
+  if(i>=rtL.length){ rtQ.i=-1; _rtLab(); el('cours').hidden=true; el('tout').hidden=false; el('tout').textContent='▶ Réécouter le bilan complet'; return; }
   const r=rtL[i]; rtQ={i,p:0,on:false};
-  el('rt-tout').hidden=true; el('rt-cours').hidden=false;
-  el('rt-num').textContent=(i+1)+' sur '+rtL.length+' · '+r.cible_libelle; el('rt-q').textContent=r.cible_texte||''; el('rt-txt').textContent=r.texte||''; el('rt-barre').style.width=0;
-  el('rt-n'+i).classList.add('now');
+  el('tout').hidden=true; el('cours').hidden=false;
+  el('num').textContent='Retour '+(i+1)+' sur '+rtL.length; rtMontrer(r); el('txt').textContent=r.texte||''; el('barre').style.width=0;
+  el('n'+i).classList.add('now');
   const u=r.audio_path&&_rtUrls[r.audio_path];
   // Un retour écrit joue un silence : le lecteur reste « débloqué » pour le vocal suivant
   rtAudio.src=r.audio_path?(u?u.url:''):RT_SILENCE;
@@ -20252,7 +20470,7 @@ function rtJouer(i){
 function rtReprendre(){
   const i=rtQ.i,r=rtL[i]; if(!r) return;
   rtQ.on=true; _rtLab(); clearInterval(_rtTic);
-  const barre=()=>{ const b=document.getElementById('rt-barre'); if(b) b.style.width=Math.min(100,rtQ.p/_rtLong(r)*100)+'%'; };
+  const barre=()=>{ const b=rtEl('barre'); if(b) b.style.width=Math.min(100,rtQ.p/_rtLong(r)*100)+'%'; };
   if(r.audio_path){
     rtAudio.ontimeupdate=()=>{ rtQ.p=rtAudio.currentTime; barre(); };
     rtAudio.onended=()=>{ if(rtQ.i===i&&rtQ.on) rtJouer(i+1); };
@@ -20276,7 +20494,7 @@ async function rtOuvrirLien(relire){
   if(!id||currentIsCoach||!S.client) return; // pas encore connectée : on l'ouvrira après la connexion
   sessionStorage.removeItem('rt_ouvrir');
   if(relire) await syncClientData(S.client.id);
-  S.rtBilanVu=id; S.bhView='modifs';
+  const vise=(S.bilansHebdo||[]).find(b=>rtIdBilan(b)===id); S.bhTiroirs=vise?{[vise.date]:true}:{}; S.bhView='modifs';
   if(S.screen==='bilanHebdo') render.bilanHebdo(); else navigate('bilanHebdo');
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{
