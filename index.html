@@ -1730,6 +1730,13 @@ html.da-chic .topbar-title::after{content:'';display:block;width:36px;height:2px
 .lg-clavier-ok{display:none;border:none;border-radius:999px;background:var(--green);color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:5px 13px;cursor:pointer;flex-shrink:0}
 .lg-outils .lg-actions{padding:10px 0 0}
 .lg-outils .lg-note[hidden]{display:none}
+.lg-corr{padding:9px 11px;margin-top:9px;background:var(--amber-light);border:1.5px solid var(--amber);border-radius:10px;font-size:15px;line-height:1.4;color:var(--text);flex-shrink:0;overflow-wrap:anywhere}
+.lg-valide{padding:7px 11px;margin-top:9px;background:rgba(29,158,117,.12);border:1.5px solid var(--green);border-radius:10px;font-size:14px;font-weight:700;color:var(--green);flex-shrink:0}
+.lg-sshalf .lg-valide{padding:4px 8px;margin-top:5px;font-size:12.5px}
+.lg-corr b{display:block;font-size:13px;color:var(--amber);margin-bottom:2px}
+.lg-corr span{white-space:pre-wrap}
+.lg-sshalf .lg-corr{padding:5px 8px;margin-top:5px;font-size:13px}
+.lg-sshalf .lg-corr b{font-size:11.5px;margin-bottom:0}
 /* Clavier du téléphone ouvert : il ne reste que le nom et les séries */
 body.clavier-ouvert .lg-mode-carte .lg-clavier-ok{display:block}
 body.clavier-ouvert .lg-mode-carte .lg-fini,
@@ -1837,8 +1844,24 @@ body.clavier-ouvert .lg-mode-carte .lg-cname{font-size:18px}
 .rt-lig.on,.rt-lig.on b{color:#fff}
 .rt-lig.on span,.rt-lig.on b{font-weight:800}
 .rt-lig.on b{-webkit-line-clamp:unset}
-.rt-dit{border-left:3px solid var(--green);padding-left:10px;margin:12px 0 4px!important}
-.rt-dit:empty{display:none}
+.rt-dit{background:var(--green-light);border:2px solid var(--green);border-radius:16px;padding:11px 14px;margin:12px 0 4px;animation:rt-dit .45s cubic-bezier(.34,1.5,.5,1)}
+.rt-lecteur .rt-dit small{font-size:13.5px;font-weight:800;color:var(--green-dark)}
+.rt-lecteur .rt-dit p{font-size:17.5px;font-weight:600;line-height:1.45;margin:3px 0 0}
+@keyframes rt-dit{from{opacity:0;transform:scale(.92)}}
+.rt-lecteur.ecrit .rt-lignes{max-height:24vh}
+.rt-note p{background:var(--green-light);border-left:4px solid var(--green);border-radius:4px 12px 12px 4px;padding:9px 12px;margin-top:8px}
+.rt-note p::before{content:'✍️ '}
+/* Une photo commentée : le point montre l'endroit exact */
+.rt-photo{position:relative;height:min(44vh,360px);aspect-ratio:3/4;max-width:100%;margin:10px auto 0;border-radius:16px;overflow:hidden;background:var(--bg2)}
+.rt-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.rt-lecteur.ecrit .rt-photo{height:min(34vh,300px)}
+.rt-point{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #fff;border-radius:50%;background:rgba(138,58,107,.45);box-shadow:0 0 0 2px #8a3a6b,0 2px 8px rgba(0,0,0,.4);transition:left .45s cubic-bezier(.4,0,.2,1),top .45s cubic-bezier(.4,0,.2,1);animation:rt-point 1.6s ease-in-out infinite}
+@keyframes rt-point{50%{transform:scale(1.18)}}
+.rt-lig.seul b{text-align:left;flex:1;white-space:pre-wrap}
+.photo-slot[data-rt],.photo-slot[data-rt]:hover,.photo-slot[data-rt].rt-on{border-radius:var(--radius-lg)}
+.photo-slot[data-rt].rt-on{padding-right:0!important}
+.photo-slot[data-rt].rt-on::after{top:auto;right:auto;left:8px;bottom:8px;transform:none;z-index:3}
+@media (prefers-reduced-motion: reduce){.rt-dit,.rt-point{animation:none}.rt-point{transition:none}}
 @media (prefers-reduced-motion: reduce){.rt-ctx.neuf{animation:none}.rt-lum{transition:none}}
 .rt-lecteur .rt-row{gap:6px}.rt-lecteur .rt-row button{border:none;border-radius:999px;background:var(--bg2);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:700;min-height:42px;padding:4px;cursor:pointer}
 [data-r=play]{background:var(--green)!important;color:#fff!important}
@@ -6517,6 +6540,56 @@ function lgMarkTools(){
   });
 }
 
+// ── Dernière correction de la coach, affichée en haut de l'exercice ──
+// On prend la vidéo corrigée la plus récente de cette cliente sur cet exercice.
+function _lgCorrInner(exoId){
+  const cid=S.logSeance&&S.logSeance.client_id;
+  const vids=(S.videos||[]).filter(x=>x.client_id===cid&&x.exo_id===exoId);
+  // Les corrections d'un mouvement validé par la coach ne s'affichent plus
+  const v=vids.filter(x=>(x.correction||'').trim()&&!x.mouvement_valide_le)
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+  S._lgValidMontre=S._lgValidMontre||{};
+  const cle=cid+'|'+exoId;
+  delete S._lgValidMontre[cle];
+  if(!v){
+    // « Ce mouvement est validé » : affiché pendant une seule séance (voir lgValidationsVues)
+    const t=Math.max(0,...vids.map(x=>x.mouvement_valide_le?new Date(x.mouvement_valide_le).getTime():0));
+    if(!t||t<=((lsGet('c_validVues')||{})[cle]||0)) return '';
+    S._lgValidMontre[cle]=t;
+    return '<div class="lg-valide">✅ Ce mouvement est validé</div>';
+  }
+  const d=v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
+  return `<div class="lg-corr"><b>✏️ Correction de ta coach${d?' · vidéo du '+d:''}</b><span>${escapeHtml(v.correction.trim())}</span></div>`;
+}
+function _lgCorr(e){ return `<div data-lgcorr="${escapeHtml(e.exo_id||'')}">${_lgCorrInner(e.exo_id)}</div>`; }
+// Séance terminée : les validations affichées pendant cette séance ne reviendront plus
+function lgValidationsVues(log){
+  const m=S._lgValidMontre||{}, vues=lsGet('c_validVues')||{};
+  ((log&&log.exercices)||[]).forEach(e=>{
+    const cle=log.client_id+'|'+e.exo_id;
+    if(m[cle]) vues[cle]=m[cle];
+  });
+  lsSet('c_validVues',vues);
+  S._lgValidMontre={};
+}
+// Va chercher les corrections récentes (au plus 1 fois par minute et par séance),
+// puis remplit seulement les encadrés : la saisie en cours n'est jamais touchée.
+async function lgChargerCorrections(){
+  const log=S.logSeance; if(!log||isDemoId(log.client_id)) return;
+  const m=S._lgCorrMaj;
+  if(m&&m.id===log.id&&Date.now()-m.t<60000) return;
+  S._lgCorrMaj={id:log.id,t:Date.now()};
+  const rows=await supa('GET','videos','',`?client_id=eq.${log.client_id}&order=created_at.desc`);
+  if(!Array.isArray(rows)){ S._lgCorrMaj=null; return; }
+  rows.forEach(n=>{
+    const v=S.videos.find(x=>x.id===n.id);
+    if(v){ v.correction=n.correction; v.mouvement_valide_le=n.mouvement_valide_le; } else S.videos.push(n);
+  });
+  lsSet('c_videos',S.videos);
+  if(S.screen!=='log'||!S.logSeance||S.logSeance.id!==log.id) return;
+  document.querySelectorAll('[data-lgcorr]').forEach(el=>{ el.innerHTML=_lgCorrInner(el.dataset.lgcorr); });
+}
+
 // Notes coach + dernière perf
 function _lgContext(e){
   const last=_lgLastPerfTxt(e);
@@ -6551,6 +6624,7 @@ function _lgListCard(e,i,logId){
     <div class="exo-card-body">
       <div style="display:flex;align-items:center;gap:6px;padding-top:10px;flex-wrap:wrap">${_lgTools(e,i)}</div>
       <div id="vid-embed-${i}" class="video-embed-box"></div>
+      ${_lgCorr(e)}
       ${_lgContext(e)}
       ${_lgSeriesTable(e,i)}
       ${_lgFooter(e,i,logId)}
@@ -6577,6 +6651,7 @@ function _lgBigCard(e,i,n,total,logId){
       <div class="lg-resume">${resume}</div>
     </div>
     <div class="lg-body">
+      ${_lgCorr(e)}
       ${_lgSeriesTable(e,i,true)}
       <div class="lg-outils">
         <div class="lg-actions">
@@ -6619,6 +6694,7 @@ function _lgSsHalf(e,i,letter,logId){
         <button class="lg-ico" onclick="showIntensificationPicker(${i},'log')" title="Options">···</button>
       </div>
     </div>
+    ${_lgCorr(e)}
     ${last?`<div class="lg-sslast">⏱ Dernière fois : ${last}</div>`:''}
     ${e.notes?`<div class="lg-note" style="margin-top:5px;font-size:12.5px;padding:5px 8px">📝 <span>${e.notes}</span></div>`:''}
     ${_lgSeriesTable(e,i)}
@@ -6828,6 +6904,7 @@ render.log=function(){
   lgInitToggle();
   refreshLogProgress();
   startChronoTick();
+  lgChargerCorrections();
   // Si un tiroir vidéo est ouvert (ex : après un upload), on rafraîchit son contenu
   const ov=document.getElementById('overlay');
   if(mode==='carte' && S._lgSheet && S._lgSheet.type==='videos' && ov && ov.classList.contains('open')){
@@ -6930,6 +7007,7 @@ render.videos=function(){
   }
   const groupsHtml=exoNames.map(exoName=>{
     const vids=byExo[exoName].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    const valide=vids.every(v=>v.mouvement_valide_le);
     const cards=vids.map(v=>{
       const date=v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
       const correctionHtml=v.correction
@@ -6950,6 +7028,7 @@ render.videos=function(){
         <span>${escapeHtml(exoName)}</span>
         <span style="font-size:13px;color:var(--text3);font-weight:500">${vids.length} vidéo${vids.length>1?'s':''}</span>
       </div>
+      <button onclick="validerMouvement('${vids[0].id}',this)" style="width:100%;padding:9px 12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--green);background:${valide?'var(--green)':'rgba(29,158,117,.08)'};color:${valide?'#fff':'var(--green)'};font-weight:700;font-size:14px;cursor:pointer">${valide?'✓ Mouvement validé · appuie pour annuler':'✅ Valider le mouvement'}</button>
       ${cards}
     </div>`;
   }).join('');
@@ -7102,7 +7181,7 @@ async function basculerNotifCoach(){
       const ok=await supa('POST','push_subscriptions',{client_id:null,coach:true,endpoint:sub.endpoint,subscription:JSON.parse(JSON.stringify(sub)),updated_at:new Date().toISOString()},'?on_conflict=endpoint',{prefer:'resolution=merge-duplicates,return=representation'});
       if(!ok){ toast('⚠ Impossible d\'activer (réseau ?)'); return; }
       lsSet('c_notifCoach',true);
-      toast('🔔 Tu seras prévenue à chaque vidéo signalée');
+      toast('🔔 Tu seras prévenue : vidéos à corriger et vidéos signalées');
     } else {
       const sub=await getPushSub();
       if(sub) await supa('DELETE','push_subscriptions','',`?endpoint=eq.${encodeURIComponent(sub.endpoint)}&coach=eq.true`);
@@ -7158,7 +7237,7 @@ function renderExoVideoSection(e,ei,context,logId){
       <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:2px">3 minutes max</div>
     </div>`:'';
   const videosHtml=exoVideos.map(v=>{
-    const correctionHtml=v.correction
+    const correctionHtml=v.correction&&(currentIsCoach||!v.mouvement_valide_le)
       ? `<div style="margin-top:8px;padding:8px 10px;background:rgba(255,140,0,.1);border-left:3px solid var(--amber);border-radius:6px;font-size:15px;color:var(--text)"><strong style="color:var(--amber)">✏️ Correction :</strong> ${escapeHtml(v.correction)}</div>`
       : (currentIsCoach?'<div style="margin-top:6px;padding:6px 8px;background:rgba(0,0,0,.04);border-radius:6px;font-size:13px;color:var(--text3);font-style:italic">Pas encore corrigée</div>':'');
     const coachBtn=currentIsCoach
@@ -7218,6 +7297,8 @@ async function handleVideoUpload(ei,inputEl){
     S.videos.unshift(inserted[0]);
     lsSet('c_videos',S.videos);
     toast('✅ Vidéo uploadée');
+    // Vidéo arrivée après « Terminer la séance » : on prévient la coach maintenant
+    if((!S.logSeance||S.logSeance.id!==log.id)&&S.logsSeances.some(l=>l.id===log.id)) notifierVideosSeance(log);
     if(S.screen==='log') render.log();
     else if(S.screen==='videos') render.videos();
   } else {
@@ -7267,6 +7348,24 @@ function openCorrectionModal(videoId){
   `);
 }
 
+// Coach : valide un mouvement (ou annule) → ses corrections ne s'affichent plus chez la cliente
+async function validerMouvement(videoId,btn){
+  const ref=S.videos.find(x=>x.id===videoId); if(!ref) return;
+  const vids=S.videos.filter(x=>x.client_id===ref.client_id&&(x.exo_nom||'')===(ref.exo_nom||''));
+  const mouvement_valide_le=vids.every(x=>x.mouvement_valide_le)?null:new Date().toISOString();
+  if(btn) btn.disabled=true;
+  const res=await supa('PATCH','videos',{mouvement_valide_le},`?id=in.(${vids.map(x=>x.id).join(',')})`,{prefer:'return=representation'});
+  if(!Array.isArray(res)||!res.length){
+    if(btn) btn.disabled=false;
+    toast('❌ Pas enregistré, vérifie ta connexion');
+    return;
+  }
+  res.forEach(n=>{ const v=S.videos.find(x=>x.id===n.id); if(v) v.mouvement_valide_le=n.mouvement_valide_le; });
+  lsSet('c_videos',S.videos);
+  toast(mouvement_valide_le?'✅ Mouvement validé':'↩️ Validation annulée');
+  if(S.screen==='videos') render.videos();
+}
+
 function addPresetToCorrection(presetId){
   const p=(S.correctionPresets||[]).find(x=>x.id===presetId);
   const ta=document.getElementById('correction-inp');
@@ -7279,9 +7378,12 @@ function addPresetToCorrection(presetId){
 async function saveCorrection(videoId){
   const ta=document.getElementById('correction-inp');
   const correction=(ta?.value||'').trim()||null;
-  await supa('PATCH','videos',{correction},`?id=eq.${videoId}`);
   const v=S.videos.find(x=>x.id===videoId);
-  if(v) v.correction=correction;
+  // Nouvelle correction sur un mouvement validé : elle doit de nouveau s'afficher
+  const maj={correction};
+  if(v&&correction&&correction!==v.correction) maj.mouvement_valide_le=null;
+  await supa('PATCH','videos',maj,`?id=eq.${videoId}`);
+  if(v) Object.assign(v,maj);
   lsSet('c_videos',S.videos);
   closeModal();
   toast('✅ Correction enregistrée');
@@ -8092,6 +8194,7 @@ async function saveLog(){
   // 1) Marquer tout de suite la séance comme VALIDÉE : à partir d'ici, plus aucun
   //    envoi "séance en cours" (même retardataire) ne pourra la ressusciter.
   markLogFinished(logToSave&&logToSave.id);
+  try{ lgValidationsVues(logToSave); }catch(e){ console.warn('validations vues:',e); }
   // 2) Plus de séance en cours côté app : un événement tardif (tap pendant la
   //    transition, clavier qui se ferme…) ne pourra plus recréer le brouillon.
   S.logSeance=null;
@@ -9407,6 +9510,7 @@ render.bilanHebdo=function(){
     const bTitre=getBilanHebdo(c.id,S.bhCurrentDate);
     setTopbar(bTitre&&bTitre.completed&&bTitre.dateFait?'Bilan fait le '+bhDateLongue(bTitre.dateFait):'Bilan du '+bhDateLongue(S.bhCurrentDate), c.prenom+' '+c.nom, '');
     el.innerHTML=bhBack()+renderBhDetail(c,allWeeks);
+    rtColorier();
   } else if(S.bhView==='comparaison'){
     setTopbar('Comparaison', c.prenom+' '+c.nom, '');
     el.innerHTML=bhBack()+renderBhComparaison(c.id,allWeeks);
@@ -9671,7 +9775,7 @@ function renderBhDetailPhotos(bilan){
     const img=bilan.photos[s.key];
     if(img){
       const douteux=_poseCheck[bilan.id+'|'+s.key];
-      html+='<div class="photo-slot filled" onclick="triggerPhotoUpload(\''+bilan.id+'\',\''+s.key+'\')">'
+      html+='<div class="photo-slot filled"'+rtAttr('checkin',bilan.date,'photo_'+s.key,'Bilan du '+bhDateLongue(bilan.date),RT_PHOTOS[s.key])+' onclick="triggerPhotoUpload(\''+bilan.id+'\',\''+s.key+'\')">'
         +'<img src="'+img+'" alt="'+s.label+'"'+_photoAnimClass(bilan.id,s.key)+'/>'
         +(douteux?'<button class="photo-check-badge" onclick="event.stopPropagation();dismissPoseCheck(\''+bilan.id+'\',\''+s.key+'\')">⚠ À VÉRIFIER</button>':'')
         +'<button class="photo-pose-btn" onclick="event.stopPropagation();changePose(\''+bilan.id+'\',\''+s.key+'\')" title="Changer la pose">🔄</button>'
@@ -9709,10 +9813,10 @@ function renderBhDetailMensu(bilan,allWeeks){
     const cls=diff<0?'mensu-diff-pos':'mensu-diff-neg';
     return'<span class="'+cls+'">'+(diff>0?'+':'')+diff.toFixed(1)+' cm</span>';
   }
-  let html='<div style="padding:0 16px"><div style="font-size:14px;color:var(--text2);margin-bottom:10px">'+(prevDate?'Comparé au bilan du '+bhDateLongue(prevDate):'Premier bilan : pas encore de comparaison')+'</div>';
+  let html='<div style="padding:0 16px"><div'+(fields.some(f=>rtMesure(bilan,f.key))?rtAttr('checkin',bilan.date,'mens_tout','Bilan du '+bhDateLongue(bilan.date),'Toutes les mensurations'):'')+' style="font-size:14px;color:var(--text2);margin-bottom:10px;padding:5px 0">'+(prevDate?'Comparé au bilan du '+bhDateLongue(prevDate):'Premier bilan : pas encore de comparaison')+'</div>';
   fields.forEach(f=>{
     const prevVal=prevBilan&&prevBilan.mensurations[f.key]?'Préc : '+prevBilan.mensurations[f.key]+' cm · '+diffHtml(f.key):'';
-    html+='<div class="mensu-item">'
+    html+='<div class="mensu-item"'+rtAttr('checkin',bilan.date,'mens_'+f.key,'Bilan du '+bhDateLongue(bilan.date)+' · '+RT_MESURES[f.key],rtMesure(bilan,f.key))+'>'
       +'<div class="mensu-label">'+f.label+'</div>'
       +'<div style="display:flex;align-items:center;gap:4px">'
       +'<input class="mensu-inp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="—" value="'+(bilan.mensurations[f.key]||'')+'" oninput="updateMensuration(\''+bilan.id+'\',\''+f.key+'\',this.value)" />'
@@ -9724,7 +9828,7 @@ function renderBhDetailMensu(bilan,allWeeks){
 }
 
 function renderBhDetailNotes(bilan){
-  return '<div style="padding:4px 16px 0"><div class="form-group"><label class="form-label">Notes / ressenti de la semaine</label>'
+  return '<div style="padding:4px 16px 0"><div class="form-group"'+rtAttr('checkin',bilan.date,'notes_bilan','Bilan du '+bhDateLongue(bilan.date)+' · Notes',bilan.notes)+'><label class="form-label">Notes / ressenti de la semaine</label>'
     +'<textarea class="checkin-textarea" rows="5" placeholder="Ressenti, observations..." oninput="updateBilanNotes(\''+bilan.id+'\',this.value)">'+escapeHtml(bilan.notes||'')+'</textarea></div></div>';
 }
 
@@ -18321,6 +18425,23 @@ async function saveSeanceTypeToSupa(seance){
   return ok;
 }
 
+// Séance terminée avec des vidéos → UNE notification à la coach (fonction Supabase
+// « notifier-videos-seance »). Jamais deux fois pour la même séance.
+const _notifVideosEnCours=new Set();
+async function notifierVideosSeance(log){
+  if(currentIsCoach||!log||!log.id||isDemoId(log.client_id)) return;
+  if(!(S.videos||[]).some(v=>v.log_seance_id===log.id)) return;
+  const faites=lsGet('c_notifVideosSeances')||[];
+  if(faites.includes(log.id)||_notifVideosEnCours.has(log.id)) return;
+  _notifVideosEnCours.add(log.id);
+  try{
+    const r=await fetch(`${SUPA_URL}/functions/v1/notifier-videos-seance`,{method:'POST',headers:getHeaders(),body:JSON.stringify({log_id:log.id})});
+    const d=r.ok?await r.json():null;
+    if(d&&d.ok) lsSet('c_notifVideosSeances',[...faites,log.id].slice(-50));
+  }catch(e){ console.warn('notifier-videos-seance:',e); }
+  finally{ _notifVideosEnCours.delete(log.id); }
+}
+
 async function saveLogToSupa(log){
   if(!log.id||!log.client_id) return;
   // upsert : crée la séance, ou la met à jour si elle existe déjà (évite l'erreur de doublon au renvoi).
@@ -18333,6 +18454,7 @@ async function saveLogToSupa(log){
     commentaire_seance:log.commentaireSeance||null,
     duree_sec:log.duree_sec||null
   },'',{prefer:'resolution=merge-duplicates'});
+  if(res) notifierVideosSeance(log);
   return res;
 }
 
@@ -20080,12 +20202,22 @@ S.retours=S.retours||{}; S.rtSemaine={}; S.rtStatut={};
 
 function rtActif(c){ return !!c&&(c.formule||'suivi')==='suivi'; }
 const rtSerieTxt=s=>s.duree?s.duree+' min':[s.poids?s.poids+' kg':'',s.reps?s.reps+' reps':''].filter(Boolean).join(' × ');
-function rtCle(type,id,champ){ return [type,id,champ||''].join('|'); }
+function rtCle(type,id,champ){ return [type,id,rtSansPoint(champ)].join('|'); }
 function rtListe(cid){ return S.retours[cid]||[]; }
 // Attribut posé sur une case à laquelle la coach peut répondre
 function rtAttr(type,id,champ,libelle,texte){
   if(!currentIsCoach||!rtActif(S.client)||texte==null||String(texte).trim()==='') return '';
   return ' data-rt="'+_rtE(JSON.stringify({type,id:String(id),champ,libelle,texte:String(texte)}))+'"';
+}
+// Le bilan lui-même : photos (avec l'endroit touché : « photo_face@43.61 »), mensurations, notes
+const RT_PHOTOS={face:'Photo de face',gauche:'Photo de profil gauche',droit:'Photo de profil droit',dos:'Photo de dos'};
+const RT_MESURES={poitrine:'Poitrine',taille:'Taille',epaules:'Épaules',fessiers:'Fessiers',cuisses:'Cuisse gauche',cuisse_d:'Cuisse droite',bras:'Bras gauche',bras_d:'Bras droit'};
+const rtDuBilan=champ=>/^(photo_|mens_|notes_bilan)/.test(champ||'');
+const rtSansPoint=champ=>(champ||'').replace(/@.*/,'');
+function rtMesure(b,k){
+  const v=b&&b.mensurations&&b.mensurations[k]; if(v===''||v==null) return '';
+  const av=getClientBilanDates(b.client_id).filter(w=>w<b.date).sort().pop(),p=av&&getBilanHebdo(b.client_id,av),a=parseFloat(String(v).replace(',','.')),z=parseFloat(String(p&&p.mensurations&&p.mensurations[k]||'').replace(',','.')),e=Math.round((a-z)*10)/10;
+  return String(v).replace('.',',')+' cm'+(Number.isFinite(e)?` (${e>0?'+':''}${String(e).replace('.',',')} cm)`:'');
 }
 function rtColorier(){
   if(!currentIsCoach||!S.client) return;
@@ -20177,8 +20309,8 @@ function rtOuvrir(d,x,y,retour){
   if(_rtPop&&!rtFermer()) return;
   _rtPop={d,r:retour||null,url:retour&&retour._url||null,chemin:retour?retour.audio_path:null,duree:retour?+retour.audio_duree:0,blob:null,rec:null};
   const deja=retour?[]:rtListe(S.client.id).filter(r=>rtCle(r.cible_type,r.cible_id,r.cible_champ)===rtCle(d.type,d.id,d.champ));
-  const semaine=retour?null:rtSemaineDe(S.client.id);
-  const semaines=[...new Set([getSemaineBilanStr(),semaine,...getClientBilanDates(S.client.id)])].filter(Boolean).sort((a,b)=>b.localeCompare(a)).slice(0,8);
+  const semaine=retour?null:rtDuBilan(d.champ)?d.id:rtSemaineDe(S.client.id); _rtPop.sem=semaine;
+  const semaines=[...new Set([getSemaineBilanStr(),semaine,...getClientBilanDates(S.client.id)])].filter(Boolean).sort((a,b)=>b.localeCompare(a)).filter((w,i)=>i<8||w===semaine);
   const p=document.createElement('div'); p.id='rt-pop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Répondre à cette ligne');
   p.innerHTML=`<small>${_rtE(d.libelle)}</small><q>${_rtE(d.texte)}</q>
     ${deja.map(r=>`<button type="button" class="rt-deja" onclick="rtModifier('${r.id}',event)">✏️ ${r.texte?_rtE(r.texte.slice(0,60)):'🎙️ Vocal '+_rtDuree(r.audio_duree)}</button>`).join('')}
@@ -20186,7 +20318,7 @@ function rtOuvrir(d,x,y,retour){
     <div class="rt-mic" id="rt-mic" data-etat="vide"><button type="button" id="rt-rec" onclick="rtRond(this)">${rtIco('mic')}</button>
       <div class="rt-mil"><span class="rt-inv">Faire un vocal</span><div class="rt-onde" id="rt-onde" aria-hidden="true">${'<s></s>'.repeat(RT_BARRES)}</div></div><span id="rt-tm"></span></div>
     <div class="rt-apres" id="rt-apres"><div><button type="button" class="rt-lien" onclick="rtMicro()">Refaire</button><button type="button" class="rt-lien" onclick="rtOterVocal()">Enlever le vocal</button></div></div>
-    ${retour?'':`<label class="rt-sem">Bilan du <select onchange="S.rtSemaine[S.client.id]=this.value">${semaines.map(w=>`<option value="${w}"${w===semaine?' selected':''}>${bhDateLongue(w)}</option>`).join('')}</select></label>`}
+    ${retour?'':`<label class="rt-sem">Bilan du <select onchange="_rtPop.sem=this.value;if(!rtDuBilan(_rtPop.d.champ))S.rtSemaine[S.client.id]=this.value">${semaines.map(w=>`<option value="${w}"${w===semaine?' selected':''}>${bhDateLongue(w)}</option>`).join('')}</select></label>`}
     <div class="rt-row"><button type="button" class="btn btn-secondary btn-sm" onclick="rtFermer(true)">Annuler</button><button type="button" class="btn btn-primary btn-sm" id="rt-ok" onclick="rtEnregistrer()">${retour?'Enregistrer':'Ajouter'}</button></div>`;
   document.body.appendChild(p);
   const ta=p.querySelector('textarea');
@@ -20315,7 +20447,7 @@ async function rtEnregistrer(){
     Object.assign(P.r,vals,{_url:demo?P.url:null});
     if(ancien&&ancien!==chemin) rtEffacerVocaux([ancien]);
   }else{
-    const b=await rtBilanServeur(c.id,rtSemaineDe(c.id)); if(!b){ jeter(); return rate(); }
+    const b=await rtBilanServeur(c.id,P.sem||rtSemaineDe(c.id)); if(!b){ jeter(); return rate(); }
     const row={bilan_id:rtIdBilan(b),client_id:c.id,cible_type:P.d.type,cible_id:P.d.id,cible_champ:P.d.champ||null,cible_libelle:P.d.libelle,cible_texte:P.d.texte,...vals};
     let n; if(demo) n=[{...row,id:'demo-'+uid(),created_at:new Date().toISOString(),_url:P.url}]; else n=await supa('POST','retours_bilan',row);
     if(!n||!n[0]){ jeter(); return rate(); }
@@ -20337,7 +20469,7 @@ function rtSupprimer(id){
   });
 }
 document.addEventListener('contextmenu',e=>{
-  const t=e.target.closest&&e.target.closest('[data-rt]'); if(!t||!currentIsCoach) return;
+  const t=e.target.closest&&e.target.closest('[data-rt]'); if(!t||!currentIsCoach||t.matches('.photo-slot')) return; // photo : le choix se fait dans le petit menu « Télécharger »
   e.preventDefault(); rtOuvrir(JSON.parse(t.dataset.rt),e.clientX,e.clientY);
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_rtPop) rtFermer(); });
@@ -20362,7 +20494,7 @@ function rtBlocCoach(c,semaine){
   if(st==='echec') etat+=` <b class="rt-alerte">⚠ La notification n'est pas partie : préviens ${nom} autrement.</b>`;
   if(attente) etat+=` <b class="rt-alerte">${attente} retour${attente>1?'s':''} pas encore envoyé${attente>1?'s':''}.</b>`;
   return `<div class="rt-bloc"><div class="rt-titre">🎙️ ${l.length} retour${l.length>1?'s':''}</div>
-    ${l.map(r=>`<div class="rt-note">${rtCorps(r)}<div class="rt-acts"><button type="button" onclick="rtModifier('${r.id}',event)">Modifier</button><button type="button" onclick="rtSupprimer('${r.id}')">Supprimer</button></div></div>`).join('')||'<div class="rt-vide">Fais un clic droit sur une case, un jour, un titre de colonne, une moyenne ou le titre d\'une semaine du suivi, sur le récap perfs ou sur l\'historique pour y répondre.</div>'}
+    ${l.map(r=>`<div class="rt-note">${rtCorps(r)}<div class="rt-acts"><button type="button" onclick="rtModifier('${r.id}',event)">Modifier</button><button type="button" onclick="rtSupprimer('${r.id}')">Supprimer</button></div></div>`).join('')||'<div class="rt-vide">Fais un clic droit sur une case, un jour, un titre de colonne, une moyenne ou le titre d\'une semaine du suivi, sur les photos, les mensurations ou les notes d\'un bilan, sur le récap perfs ou sur l\'historique pour y répondre.</div>'}
     <button type="button" class="bh2-btn-big" onclick="rtEnvoyer('${semaine}',this)">${envoye?'Renvoyer':'Envoyer'} à ${nom}</button><div class="rt-etat" role="status">${etat}</div></div>`;
 }
 async function rtEnvoyer(semaine,btn){
@@ -20385,7 +20517,7 @@ async function rtEnvoyer(semaine,btn){
 let rtQ={i:-1,p:0,on:false},rtVitesse=1,rtL=[],rtBid=null,_rtTic=null;
 const RT_PAR={}; // les retours de chaque bilan affiché
 const rtEl=(x,id)=>document.querySelector(`.rt-cl[data-b="${id||rtBid}"] [data-r="${x}"]`);
-const _rtLong=r=>r.audio_path?+r.audio_duree||1:Math.max(5,2+(r.texte||'').length/14);
+const _rtLong=r=>r.audio_path?+r.audio_duree||1:Math.max(6,3+(r.texte||'').length/12);
 const RT_SILENCE='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 function rtVueCliente(c,b,cases,apercu){
   if(!rtActif(c)||!b||(!apercu&&(currentIsCoach||!b.retourEnvoyeLe))) return '';
@@ -20394,12 +20526,12 @@ function rtVueCliente(c,b,cases,apercu){
     const p='demo/'+r.id; _rtUrls[p]={url:r._url,fin:Infinity}; return {...r,audio_path:p};
   });
   if(id===rtBid){ rtL=l; rtQ={i:-1,p:0,on:false}; }
-  const n=l.length,total=l.reduce((a,r)=>a+_rtLong(r),0);
+  const n=l.length,total=l.reduce((a,r)=>a+_rtLong(r),0),ecrits=l.filter(r=>r.texte).length;
   const html=`<div class="rt-cl" data-b="${id}">
     ${n?`<div class="rt-lecteur"><button type="button" class="bh2-btn-big" data-r="tout" onclick="rtLancer('${id}',0)" disabled>Chargement…</button>
-      <div data-r="cours" hidden><small data-r="num"></small><div class="rt-ctx" data-r="ctx"></div><p class="rt-dit" data-r="txt"></p><i><b data-r="barre"></b></i>
+      <div data-r="cours" hidden><small data-r="num"></small><div class="rt-ctx" data-r="ctx"></div><div class="rt-dit" data-r="dit"><small>✍️ Margot t'a écrit</small><p data-r="txt"></p></div><i><b data-r="barre"></b></i>
       <div class="rt-row"><button type="button" onclick="rtJouer(rtQ.p>2?rtQ.i:Math.max(0,rtQ.i-1))">Précédent</button><button type="button" data-r="play" onclick="rtQ.on?rtPause():rtReprendre()">Pause</button><button type="button" onclick="rtJouer(rtQ.i+1)">Suivant</button><button type="button" data-r="vit" onclick="rtChangerVitesse()" aria-label="Vitesse de lecture"></button></div></div></div>`:''}
-    <div class="rt-aide">${n?`Un seul appui : ${n>1?`les ${n} retours s'enchaînent tout seuls`:'ton retour se lance tout seul'}.`:'Ton bilan est corrigé.'}</div>
+    <div class="rt-aide">${n?`Un seul appui : ${n>1?`les ${n} retours s'enchaînent tout seuls`:'ton retour se lance tout seul'}${ecrits?`, dont ${ecrits} écrit${ecrits>1?'s':''} à lire ✍️`:''}.`:'Ton bilan est corrigé.'}</div>
     ${cases}
     ${n?`<details class="rt-detail"><summary>Revoir un retour en particulier</summary>${l.map((r,i)=>`<div class="rt-note" data-r="n${i}"><small>${_rtE(r.cible_libelle)}</small><q>${_rtE(r.cible_texte)}</q>${r.audio_path?`<div class="rt-voc"><button type="button" onclick="rtLancer('${id}',${i})" aria-label="Écouter le vocal">${rtIco('play')}</button><i><b></b></i><span>${_rtDuree(r.audio_duree)}</span></div>`:''}${r.texte?`<p>${_rtE(r.texte)}</p>`:''}</div>`).join('')}</details>`:''}
   </div>`;
@@ -20409,11 +20541,21 @@ function rtVueCliente(c,b,cases,apercu){
 // Ce que la cliente avait rempli autour de la case : sa journée, ses moyennes, son exercice ou sa séance
 const RT_UNITES={poids:' kg',appetit:' / 5',sommeil:' / 5',energie:' / 5',stress:' / 5',pas:' pas',eau:' L'};
 function rtContexte(r){
-  const cid=r.client_id,champ=r.cible_champ||'',cis=(S.checkIns||[]).filter(x=>x.client_id===cid);
+  const cid=r.client_id,champ=rtSansPoint(r.cible_champ),cis=(S.checkIns||[]).filter(x=>x.client_id===cid);
   const jours=(debut,n)=>Array.from({length:7},(_,i)=>{ const d=new Date(debut+'T12:00:00'); d.setDate(d.getDate()+n+i); return d.toLocaleDateString('sv-SE'); });
   const semaine=t=>t+' du '+new Date(r.cible_id+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
   let x=null;
-  if(r.cible_type==='checkin'&&(champ==='semaine'||champ.startsWith('moy_'))){
+  if(rtDuBilan(champ)){
+    const b=(S.bilansHebdo||[]).find(b=>b.client_id===cid&&b.date===r.cible_id),sous='Bilan du '+bhDateLongue(r.cible_id);
+    if(champ.startsWith('photo_')){
+      const k=champ.slice(6),src=b&&b.photos&&b.photos[k],pos=/@(\d+)\.(\d+)/.exec(r.cible_champ);
+      if(src) return {cle:'photo|'+k+r.cible_id,titre:RT_PHOTOS[k],sous,photo:src,pos:pos&&[pos[1],pos[2]],l:[]};
+      const attend=!!b&&!b._photosChargees&&!isDemoId(cid)&&(r._essais=(r._essais||0)+1)<20;
+      return {cle:'photo?|'+k+r.cible_id+attend,titre:RT_PHOTOS[k],sous,attend,l:[[champ,'',attend?'La photo arrive…':RT_PHOTOS[k]]]};
+    }
+    if(champ==='notes_bilan') return {cle:'notes|'+r.id,titre:'Tes notes',sous,l:[[champ,'',r.cible_texte||'']]};
+    x={cle:'mens|'+r.cible_id,titre:'Tes mensurations',sous,l:[...(champ==='mens_tout'?[[champ,'Toutes tes mensurations',' ']]:[]),...Object.keys(RT_MESURES).map(k=>['mens_'+k,RT_MESURES[k],rtMesure(b,k)])]};
+  }else if(r.cible_type==='checkin'&&(champ==='semaine'||champ.startsWith('moy_'))){
     const moy=(k,n)=>{ const j=jours(r.cible_id,n||0),v=cis.filter(c=>j.includes(c.date)).map(c=>parseFloat(String(c[k]==null?'':c[k]).replace(',','.'))).filter(Number.isFinite); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
     const f=(v,dec,u)=>v===null?'':v.toFixed(dec).replace('.',',')+u,p=moy('poids'),av=moy('poids',-7),e=p===null||av===null?null:p-av;
     x={cle:'moy|'+r.cible_id,titre:champ==='semaine'?'Ta semaine':'Tes moyennes',sous:semaine('Semaine'),l:[...(champ==='semaine'?[['semaine','Toute ta semaine',' ']]:[]),['moy_poids','Poids',f(p,1,' kg')],['moy_ecart_poids','Écart avec la semaine d\'avant',e===null?'':(e>0?'+':'')+f(e,1,' kg')],['moy_stress','Stress',f(moy('stress'),1,' / 5')],['moy_sommeil','Sommeil',f(moy('sommeil'),1,' / 5')],['moy_energie','Énergie',f(moy('energie'),1,' / 5')],['moy_appetit','Appétit',f(moy('appetit'),1,' / 5')],['moy_pas','Pas',f(moy('pas'),0,' pas')]]};
@@ -20443,12 +20585,22 @@ function rtContexte(r){
 function rtMontrer(r){
   const z=rtEl('ctx'),x=rtContexte(r); if(!z) return;
   const neuf=z.dataset.cle!==x.cle||!z.firstChild;
+  if(x.attend) setTimeout(()=>{ if(rtL[rtQ.i]===r) rtMontrer(r); },600);
+  if(x.photo){
+    if(neuf){
+      z.dataset.cle=x.cle;
+      z.innerHTML=`<h4>${_rtE(x.titre)}</h4><small>${_rtE(x.sous)}</small><div class="rt-photo"><img src="${_rtE(x.photo)}" alt="${_rtE(x.titre)}"><div class="rt-point"></div></div>`;
+      z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
+    }
+    const p=z.querySelector('.rt-point'); p.hidden=!x.pos; if(x.pos){ p.style.left=x.pos[0]+'%'; p.style.top=x.pos[1]+'%'; }
+    return;
+  }
   if(neuf||z.querySelectorAll('.rt-lig').length!==x.l.length){
     z.dataset.cle=x.cle;
-    z.innerHTML=`<h4>${_rtE(x.titre)}</h4>${x.sous?`<small>${_rtE(x.sous)}</small>`:''}<div class="rt-lignes"><div class="rt-lum"></div>${x.l.map(q=>`<div class="rt-lig"><span>${_rtE(q[1])}</span><b>${_rtE(q[2])}</b></div>`).join('')}</div>`;
+    z.innerHTML=`<h4>${_rtE(x.titre)}</h4>${x.sous?`<small>${_rtE(x.sous)}</small>`:''}<div class="rt-lignes"><div class="rt-lum"></div>${x.l.map(q=>`<div class="rt-lig${q[1]?'':' seul'}">${q[1]?`<span>${_rtE(q[1])}</span>`:''}<b>${_rtE(q[2])}</b></div>`).join('')}</div>`;
     z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf');
   }
-  const n=x.l.findIndex(q=>q[0]===(r.cible_champ||'')),boite=z.querySelector('.rt-lignes'),lum=z.querySelector('.rt-lum');
+  const n=x.l.findIndex(q=>q[0]===rtSansPoint(r.cible_champ)),boite=z.querySelector('.rt-lignes'),lum=z.querySelector('.rt-lum');
   z.querySelectorAll('.rt-lig').forEach((e,i)=>{ e.classList.toggle('on',i===n); if(i===n) e.setAttribute('aria-current','true'); else e.removeAttribute('aria-current'); });
   const e=z.querySelectorAll('.rt-lig')[n]; if(!e) return;
   if(neuf) lum.style.transition='none';
@@ -20489,7 +20641,8 @@ function rtJouer(i){
   if(i>=rtL.length){ rtQ.i=-1; _rtLab(); el('cours').hidden=true; el('tout').hidden=false; el('tout').textContent='▶ Réécouter le bilan complet'; return; }
   const r=rtL[i]; rtQ={i,p:0,on:false};
   el('tout').hidden=true; el('cours').hidden=false;
-  el('num').textContent='Retour '+(i+1)+' sur '+rtL.length; rtMontrer(r); el('txt').textContent=r.texte||''; el('barre').style.width=0;
+  el('num').textContent='Retour '+(i+1)+' sur '+rtL.length; rtMontrer(r); el('txt').textContent=r.texte||'';
+  const dit=el('dit'); dit.hidden=!r.texte; dit.style.animation='none'; void dit.offsetWidth; dit.style.animation=''; dit.closest('.rt-lecteur').classList.toggle('ecrit',!!r.texte); el('barre').style.width=0;
   el('n'+i).classList.add('now');
   const u=r.audio_path&&_rtUrls[r.audio_path];
   // Un retour écrit joue un silence : le lecteur reste « débloqué » pour le vocal suivant
@@ -21346,7 +21499,7 @@ async function _createurFromBarcode(code){
 </style>
 <script>
 (function(){
-  let menu=null, cible=null;
+  let menu=null, cible=null, viser=null; // viser = la photo de bilan à commenter et l'endroit touché
   function trouverImage(el){
     if(!el||!el.closest) return null;
     if(el.tagName==='IMG') return el;
@@ -21381,15 +21534,25 @@ async function _createurFromBarcode(code){
     if(!menu){
       menu=document.createElement('div');
       menu.id='photo-dl-menu';
-      menu.innerHTML='<button type="button">⬇️ Télécharger la photo</button>';
-      menu.querySelector('button').addEventListener('click',function(ev){
+      menu.innerHTML='<button type="button" data-m="rt">🎙️ Commenter cet endroit</button><button type="button" data-m="dl">⬇️ Télécharger la photo</button>';
+      menu.querySelector('[data-m=rt]').addEventListener('click',function(ev){
+        ev.stopPropagation(); const v=viser; fermer(); if(v) rtOuvrir(v.d,v.x,v.y);
+      });
+      menu.querySelector('[data-m=dl]').addEventListener('click',function(ev){
         ev.stopPropagation();
         const img2=cible; fermer();
         if(img2) telecharger(img2);
       });
       document.body.appendChild(menu);
     }
-    cible=img;
+    cible=img; viser=null;
+    const boite=img.closest('.photo-slot[data-rt]');
+    if(boite&&currentIsCoach){
+      const z=boite.getBoundingClientRect(),pc=(v,a,t)=>Math.round(Math.max(3,Math.min(97,(v-a)/t*100))),d=JSON.parse(boite.dataset.rt);
+      d.champ+='@'+pc(e.clientX,z.left,z.width)+'.'+pc(e.clientY,z.top,z.height);
+      viser={d,x:e.clientX,y:e.clientY};
+    }
+    menu.querySelector('[data-m=rt]').style.display=viser?'block':'none';
     menu.style.display='block';
     const w=menu.offsetWidth, h=menu.offsetHeight;
     menu.style.left=Math.min(e.clientX,window.innerWidth-w-8)+'px';
